@@ -3,7 +3,7 @@
 #include <iostream>
 
 int main() {
-    Picture img;
+    Picture img; // You can add any bmp imade in this Picture struct and then display will print that on the console.
     img.W = 400;
     img.H = 300;
 
@@ -15,17 +15,16 @@ int main() {
         }
     }
 
-    while (display(img, 30)) {
+    while (display(img, 120)) {
         if (is_mouse_left_down()) {
-            int mx = get_mouse_x();
-            int my = get_mouse_y();
-            std::cout << "Mouse: " << mx << ", " << my << "\n";
+            Position pos = get_mouse_pos();
+            std::cout << "Mouse: " << pos.x << ", " << pos.y << "\n";
 
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
             for (int dy = -2; dy <= 2; ++dy) {
                 for (int dx = -2; dx <= 2; ++dx) {
-                    int px = mx + dx;
-                    int py = my + dy;
+                    int px = pos.x + dx;
+                    int py = pos.y + dy;
                     if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
                         img.pic[py][px][0] = 255;
                         img.pic[py][px][1] = 255;

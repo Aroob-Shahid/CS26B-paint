@@ -89,18 +89,13 @@ void close_display() {
     g_window_open = false;
 }
 
-int get_mouse_x() {
+Position get_mouse_pos() {
+    Position pos;
     if (g_window_open) {
-        return GetMouseX();
+        pos.x = GetMouseX();
+        pos.y = GetMouseY();
     }
-    return 0;
-}
-
-int get_mouse_y() {
-    if (g_window_open) {
-        return GetMouseY();
-    }
-    return 0;
+    return pos;
 }
 
 bool is_mouse_left_down() {

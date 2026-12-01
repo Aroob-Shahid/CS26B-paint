@@ -8,22 +8,26 @@ struct Picture {
 };
 
 // Required function names (students choose parameters)
-void stretch();
-void scale();
-void crop();
-void border();
-void frame();
-void mirror();
-void text();
-void shape();
-void rectangle();
-void circle();
-void triangle();
-void arc();
-void line();
-void read_number();
-void tint();
-void grey();
-void red();
+/*
 
+Must implement the following functions.Use your own judgement for deciding arguments and or return type
+stretch
+scale
+crop
+border
+frame
+mirror
+text
+shape
+rectangle
+circle
+triangle
+arc
+line
+read_number
+tint
+grey
+red
+
+*/
 #endif // PICTURE_H
