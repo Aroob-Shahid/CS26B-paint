@@ -10,7 +10,8 @@ struct Picture {
 // Required function names (students choose parameters)
 /*
 
-Must implement the following functions.Use your own judgement for deciding arguments and or return type
+Must implement the following functions. Use your own judgement for deciding arguments and or return type
+
 stretch
 scale
 crop
