@@ -4,6 +4,8 @@
 
 **Roll Number:**
 
+**Deadline:** 16 December 2026
+
 ---
 
 ## About
@@ -106,8 +108,8 @@ The key code table is at the bottom of `helper.h` and at the end of the manual.
 
 ## Submission
 
-Put your roll number in a comment at the very top of **every** file (e.g. `// Roll number: 26XXXXX`),
-including the helper files. Keep all your source files (`.cpp`/`.h`, including the helper files) and any `.bmp` images you use
+Put your roll number in a comment at the very top of **every** file you write (e.g. `// Roll number: 26XXXXX`).
+Leave the helper files unchanged; they do not need it. Keep all your source files (`.cpp`/`.h`, including the helper files) and any `.bmp` images you use
 in a Git repository and push it to GitHub. **Submit the link to your repository** before the deadline.
 Make sure the repository is accessible to the course staff. Do not commit `.exe` or other compiled files.
 
