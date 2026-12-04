@@ -107,8 +107,13 @@ The key code table is at the bottom of `helper.h` and at the end of the manual.
 ## Submission
 
 Put your roll number in a comment at the very top of **every** file (e.g. `// Roll number: 26XXXXX`),
-including the helper files. Then zip all your `.cpp`/`.h` files and your test `.bmp` images into
-**`rollnumber_paint.zip`** and submit it. Do not include `.exe` or other compiled files.
+including the helper files. Keep all your source files (`.cpp`/`.h`, including the helper files) and any `.bmp` images you use
+in a Git repository and push it to GitHub. **Submit the link to your repository** before the deadline.
+Make sure the repository is accessible to the course staff. Do not commit `.exe` or other compiled files.
+
+**Commit frequently.** Your commit history is used to see how your project progressed, and
+**regular, meaningful commits carry marks**. A project pushed in one or two commits at the end
+will lose these marks.
 
 ---
 
