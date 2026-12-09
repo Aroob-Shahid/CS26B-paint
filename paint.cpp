@@ -5,6 +5,14 @@ using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
+void set_pixel(Picture& pic, int row, int col, unsigned char red, unsigned char green, unsigned char blue){
+    if(row >= 0 && row < pic.H && col >= 0 && col < pic.W){
+        img.pic[row][col][0] = red;
+        img.pic[row][col][1] = green;
+        img.pic[row][col][2] = blue;
+    }
+}
+
 int main() {
     img.W = 400;
     img.H = 300;
