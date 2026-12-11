@@ -5,14 +5,6 @@ using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
-void set_pixel(Picture& pic, int row, int col, unsigned char red, unsigned char green, unsigned char blue){
-    if(row >= 0 && row < pic.H && col >= 0 && col < pic.W){
-        img.pic[row][col][0] = red;
-        img.pic[row][col][1] = green;
-        img.pic[row][col][2] = blue;
-    }
-}
-
 int main() {
     img.W = 400;
     img.H = 300;
@@ -29,6 +21,10 @@ int main() {
         y++;
     }
 
+    cout << "G: Grey | R: Red | T: Tint\n";
+    cout << "B: Rectangle | C: Circle | L: Line\n";
+    cout << "N: Triangle | A: Arc\n";
+    cout << "1: Shape Line | 2: Shape Rectangle | 3: Shape Circle\n";
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
 
     while (display(img, 60)) {
@@ -36,7 +32,39 @@ int main() {
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
-
+        if(is_key_pressed('G')){
+            grey(img);
+        }
+        if(is_key_pressed('R')){
+            red(img);
+        }
+        if(is_key_pressed('T')){
+            tint(img, 255, 0, 0);
+        }
+        if(is_key_pressed('B')){
+            rectangle(img, 50, 50, 150, 200, 255, 0, 0);
+        }
+        if(is_key_pressed('C')){
+            circle(img, 200, 150, 60, 0, 255, 0);
+        }
+        if(is_key_pressed('L')){
+            line(img, 30, 30, 250, 200, 255, 255, 255);
+        }
+        if(is_key_pressed('N')){
+            triangle(img, 200, 30, 100, 150, 300, 150, 255, 255, 0);
+        }
+        if(is_key_pressed('A')){
+            arc(img, 200, 150, 80, 255, 0, 255);
+        }
+        if(is_key_pressed('1')){
+            shape(img, 1, 30, 30, 250, 200, 255, 255, 255);
+        }
+        if(is_key_pressed('2')){
+            shape(img, 2, 50, 50, 200, 150, 255, 0, 0);
+        }
+        if(is_key_pressed('3')){
+            shape(img, 3, 200, 150, 260, 150, 0, 255, 0);
+        }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
