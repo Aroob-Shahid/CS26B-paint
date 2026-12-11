@@ -1,8 +1,8 @@
 # CS26B Paint Project
 
-**Name:**
+**Name:** Aroob Shahid
 
-**Roll Number:**
+**Roll Number:** BSCS26044
 
 **Deadline:** 16 December 2026
 
