@@ -20,11 +20,13 @@ int main() {
         }
         y++;
     }
-
-    cout << "G: Grey | R: Red | T: Tint\n";
-    cout << "B: Rectangle | C: Circle | L: Line\n";
-    cout << "N: Triangle | A: Arc\n";
-    cout << "1: Shape Line | 2: Shape Rectangle | 3: Shape Circle\n";
+    cout << "PAINT APPLICATION" << endl;
+    cout << "G: Grey | R: Red | T: Tint" << endl;
+    cout << "S: Stretch | P: Scale | O: Crop" << endl;
+    cout << "B: Border | F: Frame | M: Mirror" << endl;
+    cout << "E: Rectangle | C: Circle | L: Line | N: Triangle" << endl;
+    cout << "A: Arc" << endl;
+    cout << "1: Shape Line | 2: Shape Rectangle | 3: Shape Circle" << endl;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
 
     while (display(img, 60)) {
@@ -41,7 +43,7 @@ int main() {
         if(is_key_pressed('T')){
             tint(img, 255, 0, 0);
         }
-        if(is_key_pressed('B')){
+        if(is_key_pressed('E')){
             rectangle(img, 50, 50, 150, 200, 255, 0, 0);
         }
         if(is_key_pressed('C')){
@@ -55,6 +57,21 @@ int main() {
         }
         if(is_key_pressed('A')){
             arc(img, 200, 150, 80, 255, 0, 255);
+        }
+        if(is_key_pressed('S')){
+            stretch(img);
+        }
+        if(is_key_pressed('B')){
+            border(img);
+        }
+        if(is_key_pressed('F')){
+            frame(img);
+        }
+        if(is_key_pressed('M')){
+            mirror(img);
+        }
+        if(is_key_pressed('O')){
+            crop(img);
         }
         if(is_key_pressed('1')){
             shape(img, 1, 30, 30, 250, 200, 255, 255, 255);

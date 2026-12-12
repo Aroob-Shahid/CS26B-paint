@@ -1,4 +1,6 @@
 #include "picture.h"
+#include <iostream>
+using namespace std;
 
 void grey(Picture& pic){
     int row = 0;
@@ -165,3 +167,212 @@ void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char bl
         row++;
     }
 }
+int read_number(){
+    int n;
+    cout << "Enter a number: ";
+    cin >> n;
+    return n;
+}
+void mirror(Picture& pic){
+    cout << " Enter 1: Horizontal or 2: Vertical: ";
+    int choice = read_number();
+
+    if(choice == 1){
+        int row = 0;
+        while(row < pic.H){
+            int col = 0;
+            while(col < pic.W){
+                int invert = pic.W - 1 - col;
+                int channel = 0;
+                while(channel < 3){
+                    unsigned char temp = pic.pic[row][col][channel];
+                    pic.pic[row][col][channel] = pic.pic[row][invert][channel];
+                    pic.pic[row][invert][channel] = temp;
+                    channel++;
+                }
+                col++;
+            }
+            row++;
+        }
+    }
+    else if(choice == 2){
+        int row = 0;
+        while(row < pic.H / 2){
+            int invert = pic.H -1 - row;
+            int col = 0;
+            while(col < pic.W){
+                int channel = 0;
+                while(channel < 3){
+                    unsigned char temp = pic.pic[row][col][channel];
+                    pic.pic[row][col][channel] = pic.pic[invert][col][channel];
+                    pic.pic[invert][col][channel] = temp;
+                    channel++;
+                }
+                col++;
+            }
+            row++;
+        }
+    }
+    else{
+        cout << "Invalid choice" << endl;
+    }
+}
+void stretch(Picture& pic){
+    cout << "Enter width: ";
+    int width = read_number();
+    cout << "Enter height: ";
+    int height = read_number();
+    if(width <= 0 || width > 1000 || height <= 0 || height > 1000){
+        cout << "Invalid dimensions" << endl;
+        return;
+    }
+    static Picture temp;
+    temp.W = width;
+    temp.H = height;
+    int row = 0;
+    while(row < temp.H){
+        int col = 0;
+        while(col < temp.W){
+            int old_row = row * pic.H / height;
+            int old_col = col * pic.W / width;
+            temp.pic[row][col][0] = pic.pic[old_row][old_col][0];
+            temp.pic[row][col][1] = pic.pic[old_row][old_col][1];
+            temp.pic[row][col][2] = pic.pic[old_row][old_col][2];
+            col++; 
+        }
+        row++;
+    }
+    pic = temp;
+}
+void crop(Picture& pic){
+    cout << "Enter starting row: ";
+    int s_row = read_number();
+    cout << "Enter starting column: ";
+    int s_col = read_number();
+    cout << "Enter ending row: ";
+    int e_row = read_number();
+    cout << "Enter ending column: ";
+    int e_col = read_number();
+    if(s_row < 0 || s_col < 0 || e_row >= pic.H || e_col >= pic.W || s_row > e_row || s_col > e_col){
+        cout << "Invalid input for crop" << endl;
+        return;
+    }
+    static Picture temp;
+    temp.W = e_col - s_col + 1;
+    temp.H = e_row - s_row + 1;
+    int row = 0;
+    while(row < temp.H){
+        int col = 0;
+        while(col < temp.W){
+            temp.pic[row][col][0] = pic.pic[row + s_row][col + s_col][0];
+            temp.pic[row][col][1] = pic.pic[row + s_row][col + s_col][1];
+            temp.pic[row][col][2] = pic.pic[row + s_row][col + s_col][2];
+            col++;
+        }
+        row++;
+    }
+    pic = temp;
+}
+void border(Picture& pic){
+    cout << "Choose border colour: " << endl;
+    cout << "1. Red" << endl;
+    cout << "2. Green" << endl;
+    cout << "3. Blue" << endl;
+    cout << "4. Black" << endl;
+    cout << "5. White" << endl;
+    int choice = read_number();
+    cout << "Enter border thickness: ";
+    int thickness = read_number();
+    if(thickness <= 0){
+        cout << "Invalid thickness" << endl;
+        return;
+    }
+    int r = 0, g = 0, b = 0;
+    if(choice == 1){
+        r = 255;
+    }
+    else if(choice == 2){
+        g = 255;
+    }
+    else if(choice == 3){
+        b = 255;
+    }
+    else if(choice == 4){
+        r = g = b = 0;
+    }
+    else if(choice == 5){
+        r = g = b = 255;
+    }
+    else{
+        cout << "Invalid choice" << endl;
+        return;
+    }
+    int row = 0;
+    while(row < pic.H){
+        int col = 0;
+        while(col < pic.W){
+            if(row < thickness || row >= pic.H - thickness || col < thickness || col >= pic.W - thickness){
+                pic.pic[row][col][0] = r;
+                pic.pic[row][col][1] = g;
+                pic.pic[row][col][2] = b;
+            }
+            col++;
+        }
+        row++;
+    }
+}
+void frame(Picture& pic){
+    cout << "Enter frame thickness: ";
+    int thickness = read_number();
+    if(thickness <= 0){
+        cout << "Invalid thickness" << endl;
+        return;
+    }
+    cout << "Choose frame style: " << endl;
+    cout << "1. Single frame" << endl;
+    cout << "2. Double frame" << endl;
+    cout << "3. Triple frame" << endl;
+    int choice = read_number();
+    if(choice < 1 || choice > 3){
+        cout << "Invalid choice" << endl;
+        return;
+    }
+    int r = 255, g = 255, b = 255;
+    int layer = 0;
+    while(layer < choice){
+        int current_thickness = thickness * (layer + 1);
+        if(current_thickness * 2 > pic.W || current_thickness * 2 > pic.H){
+            cout << "Frame is too thick" << endl;
+            return;
+        }
+    int row = 0;
+    while(row < pic.H){
+        int col = 0;
+        while(col < pic.W){
+            if(row >= current_thickness - thickness && row < current_thickness){
+                pic.pic[row][col][0] = r;
+                pic.pic[row][col][1] = g;
+                pic.pic[row][col][2] = b;
+            }
+            if(row >= pic.H - current_thickness && row < pic.H - current_thickness + thickness){
+                pic.pic[row][col][0] = r;
+                pic.pic[row][col][1] = g;
+                pic.pic[row][col][2] = b; 
+            }
+            if(col >= current_thickness - thickness && col < current_thickness){
+                pic.pic[row][col][0] = r;
+                pic.pic[row][col][1] = g;
+                pic.pic[row][col][2] = b;
+            }
+            if(col >= pic.W - current_thickness && col < pic.W - current_thickness + thickness){
+                pic.pic[row][col][0] = r;
+                pic.pic[row][col][1] = g;
+                pic.pic[row][col][2] = b;
+            }
+            col++;
+        }
+        row++;
+    }
+    layer++;
+}
+} 
