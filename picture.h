@@ -1,3 +1,4 @@
+// Roll No. BSCS26044
 #ifndef PICTURE_H
 #define PICTURE_H
 
@@ -6,6 +7,10 @@ struct Picture {
     int W;
     int H;
 };
+struct Letter {
+    char character;
+    int pixels[7][5];
+};
 
 // Required function names (students choose parameters)
 /*
@@ -13,12 +18,12 @@ struct Picture {
 Must implement the following functions. Use your own judgement for deciding arguments and or return type
 
 stretch x
-scale
+scale x
 crop x
 border x
 frame x
 mirror x
-text
+text x
 shape x
 rectangle x
 circle x
@@ -37,15 +42,23 @@ void crop(Picture& pic);
 void border(Picture& pic);
 void frame(Picture& pic);
 void mirror(Picture& pic);
+void text(Picture& pic);
 void shape(Picture& pic, int choice, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue);
 void rectangle(Picture& pic, int s_row, int s_col, int e_row, int e_col, unsigned char red, unsigned char green, unsigned char blue);
+void draw_rectangle(Picture& pic);
 void circle(Picture& pic, int center_x, int center_y, int radius, unsigned char red, unsigned char green, unsigned char blue);
+void draw_circle(Picture& pic);
 void triangle(Picture& pic, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char red, unsigned char green, unsigned char blue);
+void draw_triangle(Picture& pic);
 void arc(Picture& pic, int center_x, int center_y, int radius, unsigned char red, unsigned char green, unsigned char blue);
+void draw_arc(Picture& pic);
 void line(Picture& pic, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue);
+void draw_line(Picture& pic);
 void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char blue);
 void grey(Picture& pic);
 void red(Picture& pic); 
 int read_number();
+bool load_bmp();
+bool save_bmp();
 
 #endif // PICTURE_H

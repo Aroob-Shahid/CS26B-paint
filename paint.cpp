@@ -1,3 +1,4 @@
+// Roll No. BSCS26044
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -26,6 +27,7 @@ int main() {
     cout << "B: Border | F: Frame | M: Mirror" << endl;
     cout << "E: Rectangle | C: Circle | L: Line | N: Triangle" << endl;
     cout << "A: Arc" << endl;
+    cout << "X: Text" << endl;
     cout << "1: Shape Line | 2: Shape Rectangle | 3: Shape Circle" << endl;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
 
@@ -44,22 +46,28 @@ int main() {
             tint(img, 255, 0, 0);
         }
         if(is_key_pressed('E')){
-            rectangle(img, 50, 50, 150, 200, 255, 0, 0);
+            draw_rectangle(img);
         }
         if(is_key_pressed('C')){
-            circle(img, 200, 150, 60, 0, 255, 0);
+            draw_circle(img);
         }
         if(is_key_pressed('L')){
-            line(img, 30, 30, 250, 200, 255, 255, 255);
+            draw_line(img);
         }
         if(is_key_pressed('N')){
-            triangle(img, 200, 30, 100, 150, 300, 150, 255, 255, 0);
+            draw_triangle(img);
         }
         if(is_key_pressed('A')){
-            arc(img, 200, 150, 80, 255, 0, 255);
+            draw_arc(img);
         }
         if(is_key_pressed('S')){
             stretch(img);
+        }
+        if(is_key_pressed('P')){
+            scale(img);
+        }
+        if(is_key_pressed('X')){
+            text(img);
         }
         if(is_key_pressed('B')){
             border(img);
