@@ -51,8 +51,8 @@ void draw_circle(Picture& pic);
 void triangle(Picture& pic, int x1, int y1, int x2, int y2, int x3, int y3, unsigned char red, unsigned char green, unsigned char blue);
 void draw_triangle(Picture& pic);
 void arc(Picture& pic, int center_x, int center_y, int radius, unsigned char red, unsigned char green, unsigned char blue);
-void draw_arc(Picture& pic);
 void line(Picture& pic, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue);
+void draw_arc(Picture& pic);
 void draw_line(Picture& pic);
 void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char blue);
 void grey(Picture& pic);
@@ -60,5 +60,6 @@ void red(Picture& pic);
 int read_number();
 bool load_bmp();
 bool save_bmp();
-
+void put_pixel(Picture& pic, int x, int y, unsigned char red, unsigned char green, unsigned char blue);
+void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue);
 #endif // PICTURE_H

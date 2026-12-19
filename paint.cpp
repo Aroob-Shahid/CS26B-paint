@@ -21,15 +21,19 @@ int main() {
         }
         y++;
     }
+       int selected_shape = 0;
     cout << "PAINT APPLICATION" << endl;
     cout << "G: Grey | R: Red | T: Tint" << endl;
     cout << "S: Stretch | P: Scale | O: Crop" << endl;
     cout << "B: Border | F: Frame | M: Mirror" << endl;
-    cout << "E: Rectangle | C: Circle | L: Line | N: Triangle" << endl;
-    cout << "A: Arc" << endl;
+    cout << "E or 2: Rectangle" << endl;
+    cout << "C or 3: Circle" << endl;
+    cout << "L or 1: Line" << endl;
+    cout << "N or 4: Triangle" << endl;
+    cout << "A or 5: Arc" << endl;
     cout << "X: Text" << endl;
-    cout << "1: Shape Line | 2: Shape Rectangle | 3: Shape Circle" << endl;
-    cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
+    cout << "Hold left mouse and drag to draw a shape." << endl;
+    cout << "Q: Quit" << endl;
 
     while (display(img, 60)) {
         // is_key_pressed: true only ONCE per key press
@@ -45,20 +49,25 @@ int main() {
         if(is_key_pressed('T')){
             tint(img, 255, 0, 0);
         }
-        if(is_key_pressed('E')){
-            draw_rectangle(img);
+        if (is_key_pressed('E') || is_key_pressed('2')){
+            selected_shape = 2;
+            cout << "Rectangle selected. Drag the mouse to draw." << endl;
         }
-        if(is_key_pressed('C')){
-            draw_circle(img);
+       if (is_key_pressed('C') || is_key_pressed('3')){
+            selected_shape = 3;
+            cout << "Circle selected. Drag the mouse to draw." << endl;
         }
-        if(is_key_pressed('L')){
-            draw_line(img);
+         if (is_key_pressed('L') || is_key_pressed('1')){
+            selected_shape = 1;
+            cout << "Line selected. Drag the mouse to draw." << endl;
         }
-        if(is_key_pressed('N')){
-            draw_triangle(img);
+         if (is_key_pressed('N') || is_key_pressed('4')){
+            selected_shape = 4;
+            cout << "Triangle selected. Drag the mouse to draw." << endl;
         }
-        if(is_key_pressed('A')){
-            draw_arc(img);
+        if (is_key_pressed('A') || is_key_pressed('5')){
+            selected_shape = 5;
+            cout << "Arc selected. Drag the mouse to draw." << endl;
         }
         if(is_key_pressed('S')){
             stretch(img);
@@ -81,24 +90,18 @@ int main() {
         if(is_key_pressed('O')){
             crop(img);
         }
-        if(is_key_pressed('1')){
-            shape(img, 1, 30, 30, 250, 200, 255, 255, 255);
-        }
-        if(is_key_pressed('2')){
-            shape(img, 2, 50, 50, 200, 150, 255, 0, 0);
-        }
-        if(is_key_pressed('3')){
-            shape(img, 3, 200, 150, 260, 150, 0, 255, 0);
+        if (selected_shape != 0){
+            draw_with_mouse(img, selected_shape, 255, 255, 255);
         }
         // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()) {
+        if (is_mouse_left_pressed()){
             Position pos = get_mouse_pos();
             cout << "Clicked at " << pos.x << ", " << pos.y
                 << " after " << get_time() << " seconds\n";
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) {
+        if (is_mouse_left_down()){
             Position pos = get_mouse_pos();
 
             // 5x5 patch (25 pixels around cursor), clamped to image bounds

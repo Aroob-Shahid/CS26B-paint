@@ -1,9 +1,54 @@
 // Roll No. BSCS26044
 #include "picture.h"
+#include "helper.h"
 #include <iostream>
 #include <fstream>
 using namespace std;
 
+void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue){
+    static bool drawing = false;
+    static int start_x = 0;
+    static int start_y = 0;
+    static Picture backup;
+    Position mouse = get_mouse_pos();
+    if (is_mouse_left_pressed()){
+        start_x = mouse.x;
+        start_y = mouse.y;
+        int y = 0;
+        while (y < pic.H){
+            int x = 0;
+            while (x < pic.W){
+                int c = 0;
+                while (c < 3){
+                    backup.pic[y][x][c] = pic.pic[y][x][c];
+                    c++;
+                }
+                x++;
+            }
+            y++;
+        }
+        drawing = true;
+    }
+    if (drawing && is_mouse_left_down()){
+        int y = 0;
+        while (y < pic.H){
+            int x = 0;
+            while (x < pic.W){
+                int c = 0;
+                while (c < 3){
+                    pic.pic[y][x][c] = backup.pic[y][x][c];
+                    c++;
+                }
+                x++;
+            }
+            y++;
+        }
+        shape(pic, choice, start_x, start_y, mouse.x, mouse.y, red, green, blue);
+    }
+    if (drawing && !is_mouse_left_down()){
+        drawing = false;
+    }
+}
 void grey(Picture& pic){
     int row = 0;
     while(row < pic.H){
@@ -31,32 +76,27 @@ void red(Picture& pic){
     }
 }
 void rectangle(Picture& pic, int s_row, int s_col, int e_row, int e_col, unsigned char red, unsigned char green, unsigned char blue){
+    int temp;
+    if(s_row > e_row){
+        temp = s_row;
+        s_row = e_row;
+        e_row = temp;
+    }
+    if(s_col > e_col){
+        temp = s_col;
+        s_col = e_col;
+        e_col = temp;
+    }
     int col = s_col;
     while(col <= e_col){
-        if(s_row >= 0 && s_row < pic.H && col >= 0 && col < pic.W){
-            pic.pic[s_row][col][0] = red;
-            pic.pic[s_row][col][1] = green;
-            pic.pic[s_row][col][2] = blue;
-        }
-        if(e_row >= 0 && e_row < pic.H && col >= 0 && col < pic.W){
-            pic.pic[e_row][col][0] = red;
-            pic.pic[e_row][col][1] = green;
-            pic.pic[e_row][col][2] = blue;
-        }
+        put_pixel(pic, col, s_row, red, green, blue);
+        put_pixel(pic, col, e_row, red, green, blue);
         col++;
     }
     int row = s_row;
     while(row <= e_row){
-        if(row >= 0 && row < pic.H && s_col >= 0 && s_col < pic.W){
-           pic.pic[row][s_col][0] = red;
-           pic.pic[row][s_col][1] = green;
-           pic.pic[row][s_col][2] = blue; 
-        }
-        if(row >= 0 && row < pic.H && e_col >= 0 && e_col < pic.W){
-            pic.pic[row][e_col][0] = red;
-            pic.pic[row][e_col][1] = green;
-            pic.pic[row][e_col][2] = blue;
-        }
+        put_pixel(pic, s_col, row, red, green, blue);
+        put_pixel(pic, e_col, row, red, green, blue);
         row++;
     }
 }
@@ -82,6 +122,16 @@ void draw_rectangle(Picture& pic){
     rectangle(pic, y1, x1, y2, x2, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
 void shape(Picture& pic, int choice, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue){
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    int radius_x = dx;
+    if(radius_x < 0){
+        radius_x = -radius_x;
+    }
+    int radius_y = dy;
+    if(radius_y < 0){
+        radius_y = -radius_y;
+    }
     if(choice == 1){
         line(pic, x1, y1, x2, y2, red, green, blue);
     }
@@ -89,26 +139,52 @@ void shape(Picture& pic, int choice, int x1, int y1, int x2, int y2, unsigned ch
         rectangle(pic, y1, x1, y2, x2, red, green, blue);
     }
     else if(choice == 3){
-        int radius = x2 - x1;
-        if(radius < 0){
-            radius = -radius;
+        int radius = radius_x;
+        if(radius_y > radius){
+            radius = radius_y;
         }
         circle(pic, x1, y1, radius, red, green, blue);
     }
+    else if(choice == 4){
+        int left = x1;
+        int right = x2;
+        int top = y1;
+        int bottom = y2;
+        if(left > right){
+            int temp = left;
+            left = right;
+            right = temp;
+        }
+        if(top > bottom){
+            int temp = top;
+            top = bottom;
+            bottom = temp;
+        }
+        int middle = (left + right) / 2;
+        triangle(pic, middle, top, left, bottom, right, bottom, red, green, blue);
+    }
+    else if(choice == 5){
+        int radius = radius_x;
+        if(radius_y > radius){
+            radius = radius_y;
+        }
+        arc(pic, x1, y1, radius, red, green, blue);
+    }
 }
 void circle(Picture& pic, int center_x, int center_y, int radius, unsigned char red, unsigned char green, unsigned char blue){
-    int y = 0;
-    while(y < pic.H){
-        int x = 0;
-        while(x < pic.W){
+    if(radius < 0){
+        radius = -radius;
+    }
+    int y = center_y - radius;
+    while(y <= center_y + radius){
+        int x = center_x - radius;
+        while(x <= center_x + radius){
             int dx = x - center_x;
             int dy = y - center_y;
             int distance = dx * dx + dy * dy;
             int radius_square = radius * radius;
             if(distance >= radius_square - radius && distance <= radius_square + radius){
-                pic.pic[y][x][0] = red;
-                pic.pic[y][x][1] = green;
-                pic.pic[y][x][2] = blue;
+                put_pixel(pic, x, y, red, green, blue);
             }
             x++;
         }
@@ -165,6 +241,9 @@ void draw_triangle(Picture& pic){
     triangle(pic, x1, y1, x2, y2, x3, y3, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
 void arc(Picture& pic, int center_x, int center_y, int radius, unsigned char red, unsigned char green, unsigned char blue){
+    if(radius <= 0){
+        return;
+    }
     int y = center_y - radius;
     while(y <= center_y){
         int x = center_x - radius;
@@ -173,12 +252,9 @@ void arc(Picture& pic, int center_x, int center_y, int radius, unsigned char red
             int dy = y - center_y;
             int distance = dx * dx + dy * dy;
             int radius_square = radius * radius;
-            if(distance >= radius_square - radius && distance <= radius_square + radius){
-                if(x >= 0 && x < pic.W && y >= 0 && y < pic.H){
-                    pic.pic[y][x][0] = red;
-                    pic.pic[y][x][1] = green;
-                    pic.pic[y][x][2] = blue;
-                }
+            if(distance >= radius_square - radius &&
+               distance <= radius_square + radius){
+                put_pixel(pic, x, y, red, green, blue);
             }
             x++;
         }
@@ -205,34 +281,28 @@ void draw_arc(Picture& pic){
     arc(pic, x, y, radius, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
 void line(Picture& pic, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue){
-    int steps = x2 - x1;
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    int steps = dx;
     if(steps < 0){
         steps = -steps;
     }
-    int height_steps = y2 - y1;
-    if(height_steps < 0){
-        height_steps = -height_steps;
+    int height = dy;
+    if(height < 0){
+        height = -height;
     }
-    if(height_steps > steps){
-        steps = height_steps;
+    if(height > steps){
+        steps = height;
     }
     if(steps == 0){
-        if(x1 >= 0 && x1 < pic.W && y1 >= 0 && y1 < pic.H){
-            pic.pic[y1][x1][0] = red;
-            pic.pic[y1][x1][1] = green;
-            pic.pic[y1][x1][2] = blue;
-        }
-        return;
+    put_pixel(pic, x1, y1, red, green, blue);
+    return;
     }
     int i = 0;
     while(i <= steps){
-        int x = x1 + (x2 - x1) * i / steps;
-        int y = y1 + (y2 - y1) * i / steps;
-        if(x >= 0 && x < pic.W && y >= 0 && y < pic.H){
-            pic.pic[y][x][0] = red;
-            pic.pic[y][x][1] = green;
-            pic.pic[y][x][2] = blue;
-        }
+        int x = x1 + dx * i / steps;
+        int y = y1 + dy * i / steps;
+        put_pixel(pic, x, y, red, green, blue);
         i++;
     }
 }
@@ -253,7 +323,6 @@ void draw_line(Picture& pic){
     int b = read_number();
     if(x1 < 0 || x1 >= pic.W || x2 < 0 || x2 >= pic.W || y1 < 0 || y1 >= pic.H || y2 < 0 || y2 >= pic.H || r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255){
         cout << "Invalid value" << endl;
-        return;
     }
     line(pic, x1, y1, x2, y2, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
@@ -878,4 +947,13 @@ void text(Picture& pic){
         char_index++;
     }
     cout << "Text added successfully!" << endl;
+}
+void put_pixel(Picture& pic, int x, int y,
+               unsigned char red, unsigned char green, unsigned char blue){
+
+    if(x >= 0 && x < pic.W && y >= 0 && y < pic.H){
+        pic.pic[y][x][0] = red;
+        pic.pic[y][x][1] = green;
+        pic.pic[y][x][2] = blue;
+    }
 }
