@@ -5,6 +5,78 @@
 #include <fstream>
 using namespace std;
 
+unsigned int get_bmp_value(unsigned char bytes[], int start){
+    unsigned int value = 0;
+    value = bytes[start];
+    value = value | ((unsigned int)bytes[start + 1] << 8);
+    value = value | ((unsigned int)bytes[start + 2] << 16);
+    value = value | ((unsigned int)bytes[start + 3] << 24);
+
+    return value;
+}
+bool read_bmp(Picture& pic, const char* filename){
+    ifstream file(filename, ios::binary);
+    if (!file){
+        cout << "Cannot open BMP file!" << endl;
+        return false;
+    }
+    unsigned char header[54];
+    file.read((char*)header, 54);
+    if (!file || header[0] != 'B' || header[1] != 'M'){
+        cout << "Invalid BMP file!" << endl;
+        return false;
+    }
+    unsigned int offset = get_bmp_value(header, 10);
+    int width = (int)get_bmp_value(header, 18);
+    int height = (int)get_bmp_value(header, 22);
+    int bits = header[28] | (header[29] << 8);
+    unsigned int compression = get_bmp_value(header, 30);
+    if (width <= 0 || width > 1000 || height == 0 || height == -2147483647 - 1){
+        cout << "Invalid image dimensions!" << endl;
+        return false;
+    }
+    bool top_down = false;
+    if (height < 0){
+        top_down = true;
+        height = -height;
+    }
+    if (height > 1000 || bits != 24 || compression != 0){
+        cout << "Only uncompressed 24-bit BMP files up to 1000x1000 are supported!" << endl;
+        return false;
+    }
+    int row_size = (width * 3 + 3) / 4 * 4;
+    unsigned char row[3004];
+    pic.W = width;
+    pic.H = height;
+    file.seekg(offset, ios::beg);
+    int file_row = 0;
+    while (file_row < height){
+        file.read((char*)row, row_size);
+        if (!file){
+            cout << "Error reading BMP pixels!" << endl;
+            return false;
+        }
+        int y;
+        if (top_down){
+            y = file_row;
+        }
+        else{
+            y = height - 1 - file_row;
+        }
+        int x = 0;
+        while (x < width){
+            pic.pic[y][x][0] = row[x * 3 + 2];
+            pic.pic[y][x][1] = row[x * 3 + 1];
+            pic.pic[y][x][2] = row[x * 3];
+            x++;
+        }
+        file_row++;
+    }
+    file.close();
+    cout << "BMP image loaded successfully!" << endl;
+    return true;
+}
+
 void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue){
     static bool drawing = false;
     static int start_x = 0;

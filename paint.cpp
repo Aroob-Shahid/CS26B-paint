@@ -7,21 +7,11 @@ using namespace std;
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
 int main() {
-    img.W = 400;
-    img.H = 300;
-
-    int y = 0;
-    while (y < img.H) {
-        int x = 0;
-        while (x < img.W) {
-            img.pic[y][x][0] = 30;
-            img.pic[y][x][1] = 120;
-            img.pic[y][x][2] = 220;
-            x++;
-        }
-        y++;
-    }
-       int selected_shape = 0;
+    read_bmp(img, "test.bmp");
+    if (!read_bmp(img, "test.bmp")){
+    return 1;
+}
+    int selected_shape = 0;
     cout << "PAINT APPLICATION" << endl;
     cout << "G: Grey | R: Red | T: Tint" << endl;
     cout << "S: Stretch | P: Scale | O: Crop" << endl;
