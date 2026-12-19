@@ -42,7 +42,7 @@ void crop(Picture& pic);
 void border(Picture& pic);
 void frame(Picture& pic);
 void mirror(Picture& pic);
-void text(Picture& pic);
+void text(Picture& pic, const char message[], int x, int y, int size, int r, int g, int b);
 void shape(Picture& pic, int choice, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue);
 void rectangle(Picture& pic, int s_row, int s_col, int e_row, int e_col, unsigned char red, unsigned char green, unsigned char blue);
 void draw_rectangle(Picture& pic);
@@ -58,9 +58,8 @@ void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char bl
 void grey(Picture& pic);
 void red(Picture& pic); 
 int read_number();
-bool load_bmp();
-bool save_bmp();
 void put_pixel(Picture& pic, int x, int y, unsigned char red, unsigned char green, unsigned char blue);
 void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue);
 bool read_bmp(Picture& pic, const char* filename);
+void pencil(Picture& pic, unsigned char red, unsigned char green, unsigned char blue, int thickness);
 #endif // PICTURE_H

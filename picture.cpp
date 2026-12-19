@@ -5,6 +5,7 @@
 #include <fstream>
 using namespace std;
 
+int border_thickness = 0;
 unsigned int get_bmp_value(unsigned char bytes[], int start){
     unsigned int value = 0;
     value = bytes[start];
@@ -352,6 +353,57 @@ void draw_arc(Picture& pic){
     }
     arc(pic, x, y, radius, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
+void pencil(Picture& pic, unsigned char red, unsigned char green, unsigned char blue, int thickness){
+    static bool drawing = false;
+    static int previous_x = 0;
+    static int previous_y = 0;
+    Position mouse = get_mouse_pos();
+    if(is_mouse_left_pressed()){
+        drawing = true;
+        previous_x = mouse.x;
+        previous_y = mouse.y;
+    }
+    if(drawing && is_mouse_left_down()){
+        int dx = mouse.x - previous_x;
+        int dy = mouse.y - previous_y;
+        int steps = dx;
+        if(steps < 0){
+            steps = -steps;
+        }
+        int height = dy;
+        if(height < 0){
+            height = -height;
+        }
+        if(height > steps){
+            steps = height;
+        }
+        if(steps == 0){
+            steps = 1;
+        }
+        int start = -(thickness / 2);
+        int end = start + thickness - 1;
+        int i = 0;
+        while(i <= steps){
+            int x = previous_x + dx * i / steps;
+            int y = previous_y + dy * i / steps;
+            int brush_y = start;
+            while(brush_y <= end){
+                int brush_x = start;
+                while(brush_x <= end){
+                    put_pixel(pic, x + brush_x, y + brush_y, red, green, blue);
+                    brush_x++;
+                }
+                brush_y++;
+            }
+            i++;
+        }
+        previous_x = mouse.x;
+        previous_y = mouse.y;
+    }
+    if(drawing && !is_mouse_left_down()){
+         drawing = false;
+    }
+}
 void line(Picture& pic, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue){
     int dx = x2 - x1;
     int dy = y2 - y1;
@@ -395,6 +447,7 @@ void draw_line(Picture& pic){
     int b = read_number();
     if(x1 < 0 || x1 >= pic.W || x2 < 0 || x2 >= pic.W || y1 < 0 || y1 >= pic.H || y2 < 0 || y2 >= pic.H || r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255){
         cout << "Invalid value" << endl;
+        return;
     }
     line(pic, x1, y1, x2, y2, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
@@ -413,8 +466,11 @@ void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char bl
 }
 int read_number(){
     int n;
-    cout << "Enter a number: ";
-    cin >> n;
+    while(!(cin >> n)){
+        cout << "Invalid input. Enter a number: ";
+        cin.clear();
+        cin.ignore(1000, '\n');
+    }
     return n;
 }
 void mirror(Picture& pic){
@@ -462,31 +518,32 @@ void mirror(Picture& pic){
     }
 }
 void stretch(Picture& pic){
-    cout << "Enter width: ";
+    cout << "Enter new page width (1-1000): ";
     int width = read_number();
-    cout << "Enter height: ";
+    cout << "Enter new page height (1-1000): ";
     int height = read_number();
     if(width <= 0 || width > 1000 || height <= 0 || height > 1000){
-        cout << "Invalid dimensions" << endl;
+        cout << "Invalid dimensions!" << endl;
         return;
     }
     static Picture temp;
     temp.W = width;
     temp.H = height;
     int row = 0;
-    while(row < temp.H){
+    while(row < height){
         int col = 0;
-        while(col < temp.W){
+        while(col < width){
             int old_row = row * pic.H / height;
             int old_col = col * pic.W / width;
             temp.pic[row][col][0] = pic.pic[old_row][old_col][0];
             temp.pic[row][col][1] = pic.pic[old_row][old_col][1];
             temp.pic[row][col][2] = pic.pic[old_row][old_col][2];
-            col++; 
+            col++;
         }
         row++;
     }
     pic = temp;
+    cout << "Page size changed successfully!" << endl;
 }
 void scale(Picture& pic){
     cout << "Enter new width: ";
@@ -558,19 +615,40 @@ void crop(Picture& pic){
     pic = temp;
 }
 void border(Picture& pic){
-    cout << "Choose border colour: " << endl;
-    cout << "1. Red" << endl;
-    cout << "2. Green" << endl;
-    cout << "3. Blue" << endl;
-    cout << "4. Black" << endl;
-    cout << "5. White" << endl;
-    int choice = read_number();
     cout << "Enter border thickness: ";
     int thickness = read_number();
-    if(thickness <= 0){
+    if(thickness <= 0 || thickness * 2 > pic.W || thickness * 2 > pic.H){
         cout << "Invalid thickness" << endl;
         return;
     }
+    border_thickness = thickness;
+    int row = 0;
+    while(row < pic.H){
+        int col = 0;
+        while(col < pic.W){
+            if(row < border_thickness || row >= pic.H - border_thickness || col < border_thickness || col >= pic.W - border_thickness){
+                pic.pic[row][col][0] = 0;
+                pic.pic[row][col][1] = 0;
+                pic.pic[row][col][2] = 0;
+            }
+            col++;
+        }
+        row++;
+    }
+    cout << "Border created successfully!" << endl;
+}
+void frame(Picture& pic){
+    if(border_thickness == 0){
+        cout << "Create a border first!" << endl;
+        return;
+    }
+    cout << "Choose frame colour:" << endl;
+    cout << "1. Red" << endl;
+    cout << "2. Green" << endl;
+    cout << "3. Blue" << endl;
+    cout << "4. White" << endl;
+    cout << "5. Yellow" << endl;
+    int choice = read_number();
     int r = 0, g = 0, b = 0;
     if(choice == 1){
         r = 255;
@@ -582,10 +660,13 @@ void border(Picture& pic){
         b = 255;
     }
     else if(choice == 4){
-        r = g = b = 0;
+        r = 255;
+        g = 255;
+        b = 255;
     }
     else if(choice == 5){
-        r = g = b = 255;
+        r = 255;
+        g = 255;
     }
     else{
         cout << "Invalid choice" << endl;
@@ -595,7 +676,7 @@ void border(Picture& pic){
     while(row < pic.H){
         int col = 0;
         while(col < pic.W){
-            if(row < thickness || row >= pic.H - thickness || col < thickness || col >= pic.W - thickness){
+            if(row < border_thickness || row >= pic.H - border_thickness || col < border_thickness || col >= pic.W - border_thickness){
                 pic.pic[row][col][0] = r;
                 pic.pic[row][col][1] = g;
                 pic.pic[row][col][2] = b;
@@ -604,63 +685,9 @@ void border(Picture& pic){
         }
         row++;
     }
+    cout << "Frame colour changed successfully!" << endl;
 }
-void frame(Picture& pic){
-    cout << "Enter frame thickness: ";
-    int thickness = read_number();
-    if(thickness <= 0){
-        cout << "Invalid thickness" << endl;
-        return;
-    }
-    cout << "Choose frame style: " << endl;
-    cout << "1. Single frame" << endl;
-    cout << "2. Double frame" << endl;
-    cout << "3. Triple frame" << endl;
-    int choice = read_number();
-    if(choice < 1 || choice > 3){
-        cout << "Invalid choice" << endl;
-        return;
-    }
-    int r = 255, g = 255, b = 255;
-    int layer = 0;
-    while(layer < choice){
-        int current_thickness = thickness * (layer + 1);
-        if(current_thickness * 2 > pic.W || current_thickness * 2 > pic.H){
-            cout << "Frame is too thick" << endl;
-            return;
-        }
-    int row = 0;
-    while(row < pic.H){
-        int col = 0;
-        while(col < pic.W){
-            if(row >= current_thickness - thickness && row < current_thickness){
-                pic.pic[row][col][0] = r;
-                pic.pic[row][col][1] = g;
-                pic.pic[row][col][2] = b;
-            }
-            if(row >= pic.H - current_thickness && row < pic.H - current_thickness + thickness){
-                pic.pic[row][col][0] = r;
-                pic.pic[row][col][1] = g;
-                pic.pic[row][col][2] = b; 
-            }
-            if(col >= current_thickness - thickness && col < current_thickness){
-                pic.pic[row][col][0] = r;
-                pic.pic[row][col][1] = g;
-                pic.pic[row][col][2] = b;
-            }
-            if(col >= pic.W - current_thickness && col < pic.W - current_thickness + thickness){
-                pic.pic[row][col][0] = r;
-                pic.pic[row][col][1] = g;
-                pic.pic[row][col][2] = b;
-            }
-            col++;
-        }
-        row++;
-    }
-    layer++;
-}
-} 
-void text(Picture& pic){
+void text(Picture& pic, const char message[], int x, int y, int size, int r, int g, int b){
     Letter letters[36] ={
         {'A', {{0,1,1,1,0},
                {1,0,0,0,1},
@@ -950,25 +977,10 @@ void text(Picture& pic){
                {0,0,0,0,1},
                {0,1,1,1,0}}}
     };
-    char message[100];
-    cout << "Enter text(without spacing): ";
-    cin >> message;
-    cout << "Enter starting X: ";
-    int x = read_number();
-    cout << "Enter starting Y: ";
-    int y = read_number();
-    cout << "Enter text size (1-10): ";
-    int size = read_number();
-    cout << "Enter red value (0-255): ";
-    int r = read_number();
-    cout << "Enter green value (0-255): ";
-    int g = read_number();
-    cout << "Enter blue value (0-255): ";
-    int b = read_number();
-    if(x < 0 || y < 0 || x >= pic.W || y >= pic.H || size < 1 || size > 10 || r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255){
-        cout << "Invalid value" << endl;
-        return;
-    }
+    if(message[0] == '\0' || x < 0 || y < 0 || x >= pic.W || y >= pic.H || size < 1 || size > 10 || r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255){
+    cout << "Invalid value" << endl;
+    return;
+}
     int char_index = 0;
     int current_x = x;
     while(message[char_index] != '\0'){
