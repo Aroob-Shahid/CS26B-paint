@@ -78,37 +78,41 @@ bool read_bmp(Picture& pic, const char* filename){
     return true;
 }
 
-void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue){
+void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue, int toolbar_height){
     static bool drawing = false;
     static int start_x = 0;
     static int start_y = 0;
     static Picture backup;
     Position mouse = get_mouse_pos();
-    if (is_mouse_left_pressed()){
+    if(is_mouse_left_pressed() && mouse.y >= toolbar_height){
         start_x = mouse.x;
-        start_y = mouse.y;
-        int y = 0;
-        while (y < pic.H){
-            int x = 0;
-            while (x < pic.W){
-                int c = 0;
-                while (c < 3){
-                    backup.pic[y][x][c] = pic.pic[y][x][c];
-                    c++;
+        start_y = mouse.y - toolbar_height;
+        if(start_x >= 0 && start_x < pic.W && start_y >= 0 && start_y < pic.H){
+            int y = 0;
+            while(y < pic.H){
+                int x = 0;
+                while(x < pic.W){
+                    int c = 0;
+                    while(c < 3){
+                        backup.pic[y][x][c] = pic.pic[y][x][c];
+                        c++;
+                    }
+                    x++;
                 }
-                x++;
+                y++;
             }
-            y++;
+            drawing = true;
         }
-        drawing = true;
     }
-    if (drawing && is_mouse_left_down()){
+    if(drawing && is_mouse_left_down()){
+        int current_x = mouse.x;
+        int current_y = mouse.y - toolbar_height;
         int y = 0;
-        while (y < pic.H){
+        while(y < pic.H){
             int x = 0;
-            while (x < pic.W){
+            while(x < pic.W){
                 int c = 0;
-                while (c < 3){
+                while(c < 3){
                     pic.pic[y][x][c] = backup.pic[y][x][c];
                     c++;
                 }
@@ -116,9 +120,9 @@ void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char 
             }
             y++;
         }
-        shape(pic, choice, start_x, start_y, mouse.x, mouse.y, red, green, blue);
+        shape(pic, choice, start_x, start_y, current_x, current_y, red, green, blue);
     }
-    if (drawing && !is_mouse_left_down()){
+    if(drawing && !is_mouse_left_down()){
         drawing = false;
     }
 }
@@ -353,19 +357,28 @@ void draw_arc(Picture& pic){
     }
     arc(pic, x, y, radius, (unsigned char)r, (unsigned char)g, (unsigned char)b);
 }
-void pencil(Picture& pic, unsigned char red, unsigned char green, unsigned char blue, int thickness){
+void pencil(Picture& pic, unsigned char red, unsigned char green, unsigned char blue, int thickness, int toolbar_height){
     static bool drawing = false;
     static int previous_x = 0;
     static int previous_y = 0;
     Position mouse = get_mouse_pos();
-    if(is_mouse_left_pressed()){
-        drawing = true;
-        previous_x = mouse.x;
-        previous_y = mouse.y;
+    if(is_mouse_left_pressed() && mouse.y >= toolbar_height){
+        int canvas_y = mouse.y - toolbar_height;
+        if (mouse.x >= 0 && mouse.x < pic.W && canvas_y >= 0 && canvas_y < pic.H){
+            drawing = true;
+            previous_x = mouse.x;
+            previous_y = canvas_y;
+        }
     }
     if(drawing && is_mouse_left_down()){
-        int dx = mouse.x - previous_x;
-        int dy = mouse.y - previous_y;
+        int current_x = mouse.x;
+        int current_y = mouse.y - toolbar_height;
+        if(mouse.y < toolbar_height){
+            drawing = false;
+            return;
+        }
+        int dx = current_x - previous_x;
+        int dy = current_y - previous_y;
         int steps = dx;
         if(steps < 0){
             steps = -steps;
@@ -397,11 +410,11 @@ void pencil(Picture& pic, unsigned char red, unsigned char green, unsigned char 
             }
             i++;
         }
-        previous_x = mouse.x;
-        previous_y = mouse.y;
+        previous_x = current_x;
+        previous_y = current_y;
     }
-    if(drawing && !is_mouse_left_down()){
-         drawing = false;
+    if (drawing && !is_mouse_left_down()) {
+        drawing = false;
     }
 }
 void line(Picture& pic, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue){

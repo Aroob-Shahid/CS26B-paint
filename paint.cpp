@@ -1,6 +1,7 @@
 // Roll No. BSCS26044
 #include "picture.h"
 #include "helper.h"
+#include "raylib.h"
 #include <iostream>
 using namespace std;
 
@@ -21,7 +22,7 @@ int text_green = 255;
 int text_blue = 255;
 void pencil_menu(){
     int choice;
-    cout << "\n===== PENCIL SETTINGS =====" << endl;
+    cout << "===== PENCIL SETTINGS =====" << endl;
     cout << "Choose Pencil Colour:" << endl;
     cout << "1. White" << endl;
     cout << "2. Black" << endl;
@@ -89,7 +90,7 @@ void pencil_menu(){
 }
 void shape_menu(){
     int choice;
-    cout << "\n===== SHAPE COLOUR SETTINGS =====" << endl;
+    cout << "===== SHAPE COLOUR SETTINGS =====" << endl;
     cout << "1. White" << endl;
     cout << "2. Black" << endl;
     cout << "3. Red" << endl;
@@ -282,10 +283,10 @@ int main() {
             waiting_for_text_position = false;
         }
         if (selected_shape != 0){
-              draw_with_mouse(img, selected_shape, shape_red, shape_green, shape_blue);
+            draw_with_mouse(img, 1, shape_red, shape_green, shape_blue, TOOLBAR_HEIGHT);
         }
         if(pencil_selected){
-            pencil(img, pencil_red, pencil_green, pencil_blue, pencil_thickness);
+            pencil(img, pencil_red, pencil_green, pencil_blue, pencil_thickness, TOOLBAR_HEIGHT);
         }
         /*
         // is_mouse_left_pressed: true only in the one frame the button goes down
