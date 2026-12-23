@@ -36,12 +36,12 @@ grey x
 red x
 
 */
-void stretch(Picture& pic);
+void stretch(Picture& pic, int width, int height);
 void scale(Picture& pic);
 void crop(Picture& pic);
 void border(Picture& pic);
-void frame(Picture& pic);
-void mirror(Picture& pic);
+void frame(Picture& pic, int r, int g, int b);
+void mirror(Picture& pic, int choice);
 void text(Picture& pic, const char message[], int x, int y, int size, int r, int g, int b);
 void shape(Picture& pic, int choice, int x1, int y1, int x2, int y2, unsigned char red, unsigned char green, unsigned char blue);
 void rectangle(Picture& pic, int s_row, int s_col, int e_row, int e_col, unsigned char red, unsigned char green, unsigned char blue);

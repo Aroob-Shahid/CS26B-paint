@@ -4,9 +4,7 @@
 #include "raylib.h"
 #include <iostream>
 using namespace std;
-
-Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
-bool waiting_for_text_position = false;
+Picture img; 
 bool pencil_selected = false;
 unsigned char pencil_red = 255;
 unsigned char pencil_green = 255;
@@ -15,325 +13,346 @@ int pencil_thickness = 1;
 unsigned char shape_red = 255;
 unsigned char shape_green = 255;
 unsigned char shape_blue = 255;
-char text_message[100];
-int text_size = 1;
-int text_red = 255;
-int text_green = 255;
-int text_blue = 255;
-void pencil_menu(){
-    int choice;
-    cout << "===== PENCIL SETTINGS =====" << endl;
-    cout << "Choose Pencil Colour:" << endl;
-    cout << "1. White" << endl;
-    cout << "2. Black" << endl;
-    cout << "3. Red" << endl;
-    cout << "4. Green" << endl;
-    cout << "5. Blue" << endl;
-    cout << "6. Yellow" << endl;
-    cout << "7. Cyan" << endl;
-    cout << "8. Magenta" << endl;
-    cout << "Enter colour number: ";
-    choice = read_number();
-    if(choice == 1){
-        pencil_red = 255;
-        pencil_green = 255;
-        pencil_blue = 255;
-    }
-    else if(choice == 2){
-        pencil_red = 0;
-        pencil_green = 0;
-        pencil_blue = 0;
-    }
-    else if(choice == 3){
-        pencil_red = 255;
-        pencil_green = 0;
-        pencil_blue = 0;
-    }
-    else if(choice == 4){
-        pencil_red = 0;
-        pencil_green = 255;
-        pencil_blue = 0;
-    }
-    else if(choice == 5){
-        pencil_red = 0;
-        pencil_green = 0;
-        pencil_blue = 255;
-    }
-    else if(choice == 6){
-        pencil_red = 255;
-        pencil_green = 255;
-        pencil_blue = 0;
-    }
-    else if(choice == 7){
-        pencil_red = 0;
-        pencil_green = 255;
-        pencil_blue = 255;
-    }
-    else if(choice == 8){
-        pencil_red = 255;
-        pencil_green = 0;
-        pencil_blue = 255;
-    }
-    else{
-        cout << "Invalid colour choice!" << endl;
-        return;
-    }
-    cout << "Colour selected successfully!" << endl;
-    cout << "\nChoose Pencil Thickness (1-20): ";
-    int thickness = read_number();
-    if(thickness < 1 || thickness > 20){
-        cout << "Invalid thickness!" << endl;
-        return;
-    }
-    pencil_thickness = thickness;
-    cout << "Pencil thickness updated!" << endl;
-}
-void shape_menu(){
-    int choice;
-    cout << "===== SHAPE COLOUR SETTINGS =====" << endl;
-    cout << "1. White" << endl;
-    cout << "2. Black" << endl;
-    cout << "3. Red" << endl;
-    cout << "4. Green" << endl;
-    cout << "5. Blue" << endl;
-    cout << "6. Yellow" << endl;
-    cout << "7. Cyan" << endl;
-    cout << "8. Magenta" << endl;
-    cout << "Enter colour number: ";
-    choice = read_number();
-    if(choice == 1){
-        shape_red = 255;
-        shape_green = 255;
-        shape_blue = 255;
-    }
-    else if(choice == 2){
-        shape_red = 0;
-        shape_green = 0;
-        shape_blue = 0;
-    }
-    else if(choice == 3){
-        shape_red = 255;
-        shape_green = 0;
-        shape_blue = 0;
-    }
-    else if(choice == 4){
-        shape_red = 0;
-        shape_green = 255;
-        shape_blue = 0;
-    }
-    else if(choice == 5){
-        shape_red = 0;
-        shape_green = 0;
-        shape_blue = 255;
-    }
-    else if(choice == 6){
-        shape_red = 255;
-        shape_green = 255;
-        shape_blue = 0;
-    }
-    else if(choice == 7){
-        shape_red = 0;
-        shape_green = 255;
-        shape_blue = 255;
-    }
-    else if(choice == 8){
-        shape_red = 255;
-        shape_green = 0;
-        shape_blue = 255;
-    }
-    else{
-        cout << "Invalid colour choice!" << endl;
-        return;
-    }
-    cout << "Shape colour updated successfully!" << endl;
-}
-int main() {
- if (!read_bmp(img, "test.bmp")) {
-    cout << "Could not load test.bmp" << endl;
-    return 1;
-}
-    int selected_shape = 0;
-    cout << "========================================" << endl;
-    cout << "           PAINT APPLICATION             " << endl;
-    cout << "========================================" << endl;
-    cout << "--- COLOUR EFFECTS ---" << endl;
-    cout << "G : Grey       R : Red       T : Tint" << endl;
-    cout << "--- IMAGE RESIZING ---" << endl;
-    cout << "S : Stretch    P : Scale     O : Crop" << endl;
-    cout << "--- IMAGE DECORATION ---" << endl;
-    cout << "B : Border     F : Frame     M : Mirror" << endl;
-    cout << "--- DRAWING TOOLS ---" << endl;
-    cout << "1 / L : Line       2 / E : Rectangle" << endl;
-    cout << "3 / C : Circle     4 / N : Triangle" << endl;
-    cout << "5 / A : Arc        D : Pencil" << endl;
-    cout << "X : Add Text" << endl;
-    cout << "--- TOOL SETTINGS ---" << endl;
-    cout << "K : Pencil Colour and Thickness" << endl;
-    cout << "H : Shape Colour" << endl;
-    cout << "--- INSTRUCTIONS ---" << endl;
-    cout << "Hold LEFT MOUSE BUTTON and drag to draw." << endl;
-    cout << "Click the image to place text." << endl;
-    cout << "Q : Quit" << endl;
-    cout << "========================================" << endl;
-
-    while (display(img, 60)) {
-        // is_key_pressed: true only ONCE per key press
-        if (is_key_pressed('Q')) {
-            close_display();   // display() returns false next time, so the loop ends
+float zoom = 1.0f;
+const int TOOLBAR_HEIGHT = 180;
+void copy_picture_to_buffer(Picture& pic, unsigned char buffer[]){
+    int y = 0;
+    while(y < pic.H){
+        int x = 0;
+        while (x < pic.W){
+            int index = (y * pic.W + x) * 3;
+            buffer[index] = pic.pic[y][x][0];
+            buffer[index + 1] = pic.pic[y][x][1];
+            buffer[index + 2] = pic.pic[y][x][2];
+            x++;
         }
-        if(is_key_pressed('G')){
+        y++;
+    }
+}
+bool guiButton(int x, int y, int width, int height, const char* label, bool selected = false){
+    Rectangle button = {
+        (float)x,
+        (float)y,
+        (float)width,
+        (float)height
+    };
+    bool hover = CheckCollisionPointRec(GetMousePosition(), button);
+    Color buttonColor = LIGHTGRAY;
+    if (selected)
+        buttonColor = SKYBLUE;
+    else if (hover)
+        buttonColor = GRAY;
+    DrawRectangleRec(button, buttonColor);
+    DrawRectangleLines(x, y, width, height, DARKGRAY);
+    int textWidth = MeasureText(label, 16);
+    DrawText(label, x + (width - textWidth) / 2, y + (height - 16) / 2, 16, BLACK);
+    return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+}
+bool mouse_to_image(int& image_x, int& image_y){
+    Vector2 mouse = GetMousePosition();
+    if (mouse.y < TOOLBAR_HEIGHT)
+        return false;
+    image_x = (int)(mouse.x / zoom);
+    image_y = (int)((mouse.y - TOOLBAR_HEIGHT) / zoom);
+    if (image_x < 0 || image_x >= img.W || image_y < 0 || image_y >= img.H)
+        return false;
+
+    return true;
+}
+void restore_picture(Picture& pic, Picture& backup){
+    int y = 0;
+    while(y < pic.H){
+        int x = 0;
+        while(x < pic.W){
+            int c = 0;
+            while(c < 3){
+                pic.pic[y][x][c] = backup.pic[y][x][c];
+                c++;
+            }
+            x++;
+        }
+        y++;
+    }
+} 
+void draw_shape_zoomed(Picture& pic, int choice){
+    static bool drawing = false;
+    static int start_x = 0;
+    static int start_y = 0;
+    static Picture backup;
+    int x, y;
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        if(mouse_to_image(x, y)){
+            drawing = true;
+            start_x = x;
+            start_y = y;
+            int row = 0;
+            while(row < pic.H){
+                int col = 0;
+                while(col < pic.W){
+                    int c = 0;
+                    while(c < 3){
+                        backup.pic[row][col][c] = pic.pic[row][col][c];
+                        c++;
+                    }
+                    col++;
+                }
+                row++;
+            }
+        }
+    }
+    if(drawing && (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonReleased(MOUSE_BUTTON_LEFT))){
+        Vector2 mouse = GetMousePosition();
+        int end_x = (int)(mouse.x / zoom);
+        int end_y = (int)((mouse.y - TOOLBAR_HEIGHT) / zoom);
+        if (end_x < 0)
+            end_x = 0;
+
+        if (end_x >= pic.W)
+            end_x = pic.W - 1;
+
+        if (end_y < 0)
+            end_y = 0;
+
+        if (end_y >= pic.H)
+            end_y = pic.H - 1;
+
+        restore_picture(pic, backup);
+        shape(pic, choice, start_x, start_y, end_x, end_y, shape_red, shape_green, shape_blue);
+        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+            drawing = false;
+    }
+}
+void draw_pencil_zoomed(Picture& pic){
+    static bool drawing = false;
+    static int previous_x = 0;
+    static int previous_y = 0;
+    int x, y;
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        if(mouse_to_image(x, y)){
+            drawing = true;
+            previous_x = x;
+            previous_y = y;
+        }
+    }
+    if(drawing && IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+        if(mouse_to_image(x, y)){
+            line(pic, previous_x, previous_y, x, y, pencil_red, pencil_green, pencil_blue);
+            int radius = pencil_thickness / 2;
+            int brush_y = y - radius;
+            while(brush_y <= y + radius){
+                int brush_x = x - radius;
+                while(brush_x <= x + radius){
+                    put_pixel(pic, brush_x, brush_y, pencil_red, pencil_green, pencil_blue);
+                    brush_x++;
+                }
+                brush_y++;
+            }
+            previous_x = x;
+            previous_y = y;
+        }
+    }
+    if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+        drawing = false;
+}
+void update_zoom_slider(){
+    int slider_x = 110;
+    int slider_y = 145;
+    int slider_width = 220;
+    Rectangle slider_area = {
+        (float)slider_x,
+        (float)(slider_y - 15),
+        (float)slider_width,
+        30
+    };
+    Vector2 mouse = GetMousePosition();
+    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, slider_area)){
+        float position = (mouse.x - slider_x) / slider_width;
+        if (position < 0)
+            position = 0;
+
+        if (position > 1)
+            position = 1;
+
+        zoom = 0.1f + position * 1.9f;
+    }
+}
+void draw_zoom_slider(){
+    int slider_x = 110;
+    int slider_y = 145;
+    int slider_width = 220;
+    DrawText("SCALE / ZOOM:", 15, 135, 16, DARKGRAY);
+    DrawRectangle(slider_x, slider_y, slider_width, 5, GRAY);
+    int knob_x = slider_x + (int)(((zoom - 0.1f) / 1.9f) * slider_width);
+    DrawCircle(knob_x, slider_y + 2, 9, BLUE);
+    DrawText(
+        TextFormat("%d%%", (int)(zoom * 100)), 350, 137, 18, DARKBLUE);
+}
+int main(){
+    if(!read_bmp(img, "test.bmp")){
+        cout << "Could not load test.bmp!" << endl;
+        return 1;
+    }
+    int window_width = img.W;
+    if(window_width < 650)
+        window_width = 650;
+
+    if(window_width > 1000)
+        window_width = 1000;
+
+    int window_height = img.H + TOOLBAR_HEIGHT;
+    if(window_height > 1000)
+        window_height = 1000;
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(window_width, window_height, "PAINT APPLICATION");
+    SetWindowMinSize(650, 300);
+    SetTargetFPS(60);
+    static unsigned char packed_pixels[1000 * 1000 * 3];
+    copy_picture_to_buffer(img, packed_pixels);
+    Image canvas_image = {
+        packed_pixels,
+        img.W,
+        img.H,
+        1,
+        PIXELFORMAT_UNCOMPRESSED_R8G8B8
+    };
+    Texture2D canvas_texture = LoadTextureFromImage(canvas_image);
+    int selected_shape = 0;
+    Color colours[8] =
+    {
+        WHITE,
+        BLACK,
+        RED,
+        GREEN,
+        BLUE,
+        YELLOW,
+        SKYBLUE,
+        MAGENTA
+    };
+    while(!WindowShouldClose()){
+        int current_width = GetScreenWidth();
+        int current_height = GetScreenHeight();
+        if(current_width > 1000 || current_height > 1000){
+            int new_width = current_width;
+            int new_height = current_height;
+            if (new_width > 1000)
+                new_width = 1000;
+
+            if (new_height > 1000)
+                new_height = 1000;
+
+            SetWindowSize(new_width, new_height);
+        }
+        if(IsKeyPressed(KEY_G)){
             grey(img);
         }
-        if(is_key_pressed('R')){
+        if(IsKeyPressed(KEY_R)){
             red(img);
         }
-        if(is_key_pressed('T')){
-            tint(img, 255, 0, 0);
+        if(IsKeyPressed(KEY_T)){
+            tint(img, 255, 150, 100);
         }
-        if (is_key_pressed('E') || is_key_pressed('2')){
+        if(IsKeyPressed(KEY_E)){
             selected_shape = 2;
             pencil_selected = false;
-            cout << "Rectangle selected. Drag the mouse to draw." << endl;
         }
-       if (is_key_pressed('C') || is_key_pressed('3')){
+        if(IsKeyPressed(KEY_C)){
             selected_shape = 3;
             pencil_selected = false;
-            cout << "Circle selected. Drag the mouse to draw." << endl;
         }
-         if (is_key_pressed('L') || is_key_pressed('1')){
+        if(IsKeyPressed(KEY_L)){
             selected_shape = 1;
             pencil_selected = false;
-            cout << "Line selected. Drag the mouse to draw." << endl;
         }
-         if (is_key_pressed('N') || is_key_pressed('4')){
+        if(IsKeyPressed(KEY_N)){
             selected_shape = 4;
             pencil_selected = false;
-            cout << "Triangle selected. Drag the mouse to draw." << endl;
         }
-        if (is_key_pressed('A') || is_key_pressed('5')){
+        if(IsKeyPressed(KEY_A)){
             selected_shape = 5;
             pencil_selected = false;
-            cout << "Arc selected. Drag the mouse to draw." << endl;
         }
-        if(is_key_pressed('S')){
-            stretch(img);
-        }
-        if(is_key_pressed('P')){
-            scale(img);
-        }
-        if(is_key_pressed('D')){
-            selected_shape = 0;
-            pencil_selected = true;
-            cout << "Pencil selected. Drag the mouse to draw." << endl;
-        }
-        if(is_key_pressed('H')){
-            if(selected_shape != 0){
-            shape_menu();
-            }
-        else{
-             cout << "Please select a shape first!" << endl;
-            }
-        }
-        if(is_key_pressed('K')){
-            if(pencil_selected){
-                pencil_menu();
-            }
-            else{
-                cout << "Please select Pencil first by pressing D." << endl;
-            }
-        }
-        if(is_key_pressed('X')){
-            selected_shape = 0;
-            pencil_selected = false;
-            cout << "Enter text: ";
-            cin >> ws;
-            cin.getline(text_message, 100);
-            cout << "Enter text size (1-10): ";
-            text_size = read_number();
-            cout << "Enter red value (0-255): ";
-            text_red = read_number();
-            cout << "Enter green value (0-255): ";
-            text_green = read_number();
-            cout << "Enter blue value (0-255): ";
-            text_blue = read_number();
-            if(text_message[0] == '\0' || text_size < 1 || text_size > 10 || text_red < 0 || text_red > 255 || text_green < 0 || text_green > 255 || text_blue < 0 || text_blue > 255){
-                cout << "Invalid text settings!" << endl;
-                waiting_for_text_position = false;
-            }
-            else{
-                waiting_for_text_position = true;
-                cout << "Now click the Paint window to place your text." << endl;
-            }
-        }
-        if(is_key_pressed('B')){
-            border(img);
-        }
-        if(is_key_pressed('F')){
-            frame(img);
-        }
-        if(is_key_pressed('M')){
-            mirror(img);
-        }
-        if(is_key_pressed('O')){
-            crop(img);
-        }
-        if(waiting_for_text_position && is_mouse_left_pressed()){
-            Position pos = get_mouse_pos();
-            text(img, text_message, pos.x, pos.y, text_size, text_red, text_green, text_blue);
-            waiting_for_text_position = false;
-        }
-        if (selected_shape != 0){
-            draw_with_mouse(img, 1, shape_red, shape_green, shape_blue, TOOLBAR_HEIGHT);
+        update_zoom_slider();
+        if(selected_shape != 0){
+            draw_shape_zoomed(img, selected_shape);
         }
         if(pencil_selected){
-            pencil(img, pencil_red, pencil_green, pencil_blue, pencil_thickness, TOOLBAR_HEIGHT);
+            draw_pencil_zoomed(img);
         }
-        /*
-        // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()){
-            Position pos = get_mouse_pos();
-            cout << "Clicked at " << pos.x << ", " << pos.y
-                << " after " << get_time() << " seconds\n";
+        copy_picture_to_buffer(img, packed_pixels);
+        UpdateTexture(canvas_texture, packed_pixels);
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+        DrawRectangle(0, 0, GetScreenWidth(), TOOLBAR_HEIGHT, Color{210, 220, 235, 255});
+        DrawText("PAINT APPLICATION", 15, 10, 24, DARKBLUE);
+        DrawText("TOOLS:", 15, 48, 17, DARKGRAY);
+        if(guiButton(85, 42, 75, 32, "Rectangle", selected_shape == 2)){
+            selected_shape = 2;
+            pencil_selected = false;
         }
-        */
-        /*
-        // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()){
-            Position pos = get_mouse_pos();
+        if(guiButton(165, 42, 65, 32, "Circle", selected_shape == 3)){
+            selected_shape = 3;
+            pencil_selected = false;
+        }
+        if(guiButton(235, 42, 60, 32, "Line", selected_shape == 1)){
+            selected_shape = 1;
+            pencil_selected = false;
+        }
+        if(guiButton(300, 42, 75, 32, "Triangle", selected_shape == 4)){
+            selected_shape = 4;
+            pencil_selected = false;
+        }
+        if(guiButton(380, 42, 60, 32, "Arc", selected_shape == 5)){
+            selected_shape = 5;
+            pencil_selected = false;
+        }
+        if(guiButton(445, 42, 75, 32, "Pencil", pencil_selected)){
+            pencil_selected = true;
+            selected_shape = 0;
+        }
+        DrawText("COLOURS:", 15, 95, 17, DARKGRAY);
+        int i = 0;
+        while(i < 8){
+            int x = 110 + i * 35;
+            DrawRectangle(x, 90, 28, 28, colours[i]);
+            DrawRectangleLines(x, 90, 28, 28, DARKGRAY);
+            Rectangle colour_button = {
+                (float)x,
+                90,
+                28,
+                28
+            };
+            if(CheckCollisionPointRec(GetMousePosition(), colour_button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                pencil_red = colours[i].r;
+                pencil_green = colours[i].g;
+                pencil_blue = colours[i].b;
 
-            // 5x5 patch (25 pixels around cursor), clamped to image bounds
-            int dy = -2;
-            while (dy <= 2) {
-                int dx = -2;
-                while (dx <= 2) {
-                    int px = pos.x + dx;
-                    int py = pos.y + dy;
-                    if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        img.pic[py][px][0] = 255;
-                        img.pic[py][px][1] = 255;
-                        img.pic[py][px][2] = 0;
-                    }
-                    dx++;
-                }
-                dy++;
+                shape_red = colours[i].r;
+                shape_green = colours[i].g;
+                shape_blue = colours[i].b;
             }
+            i++;
         }
-            */
+        DrawText("G = Grey | R = Red | T = Tint", 430, 96, 15, DARKGRAY);
+        draw_zoom_slider();
+        BeginScissorMode(0, TOOLBAR_HEIGHT, GetScreenWidth(), GetScreenHeight() - TOOLBAR_HEIGHT);
+        Rectangle source = {
+            0,
+            0,
+            (float)img.W,
+            (float)img.H
+        };
+        Rectangle destination = {
+            0,
+            (float)TOOLBAR_HEIGHT,
+            img.W * zoom,
+            img.H * zoom
+        };
+        Vector2 origin = {0, 0};
+        DrawTexturePro(canvas_texture, source, destination, origin, 0, WHITE);
+        EndScissorMode();
+        EndDrawing();
     }
+    UnloadTexture(canvas_texture);
+    CloseWindow();
     return 0;
 }
-
-
-/*
-Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
-g++ paint.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
-./paint_app.exe
-
-Build and run on macOS:
-g++ -std=c++17 paint.cpp helper.cpp -o paint_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
-./paint_app
-
-Build and run on Linux:
-g++ -std=c++17 -O2 paint.cpp helper.cpp -o paint_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-./paint_app
-*/

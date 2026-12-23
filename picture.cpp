@@ -486,77 +486,99 @@ int read_number(){
     }
     return n;
 }
-void mirror(Picture& pic){
-    cout << " Enter 1: Horizontal or 2: Vertical: ";
-    int choice = read_number();
+void mirror(Picture& pic, int choice)
+{
+    if (choice == 1)
+    {
+        int row = 0;
 
-    if(choice == 1){
-        int row = 0;
-        while(row < pic.H){
+        while (row < pic.H)
+        {
             int col = 0;
-            while(col < pic.W / 2){
-                int invert = pic.W - 1 - col;
-                int channel = 0;
-                while(channel < 3){
-                    unsigned char temp = pic.pic[row][col][channel];
-                    pic.pic[row][col][channel] = pic.pic[row][invert][channel];
-                    pic.pic[row][invert][channel] = temp;
-                    channel++;
+
+            while (col < pic.W / 2)
+            {
+                int opposite = pic.W - 1 - col;
+                int c = 0;
+
+                while (c < 3)
+                {
+                    unsigned char temp = pic.pic[row][col][c];
+                    pic.pic[row][col][c] = pic.pic[row][opposite][c];
+                    pic.pic[row][opposite][c] = temp;
+                    c++;
                 }
+
                 col++;
             }
+
             row++;
         }
     }
-    else if(choice == 2){
+    else if (choice == 2)
+    {
         int row = 0;
-        while(row < pic.H / 2){
-            int invert = pic.H -1 - row;
+
+        while (row < pic.H / 2)
+        {
+            int opposite = pic.H - 1 - row;
             int col = 0;
-            while(col < pic.W){
-                int channel = 0;
-                while(channel < 3){
-                    unsigned char temp = pic.pic[row][col][channel];
-                    pic.pic[row][col][channel] = pic.pic[invert][col][channel];
-                    pic.pic[invert][col][channel] = temp;
-                    channel++;
+
+            while (col < pic.W)
+            {
+                int c = 0;
+
+                while (c < 3)
+                {
+                    unsigned char temp = pic.pic[row][col][c];
+                    pic.pic[row][col][c] = pic.pic[opposite][col][c];
+                    pic.pic[opposite][col][c] = temp;
+                    c++;
                 }
+
                 col++;
             }
+
             row++;
         }
-    }
-    else{
-        cout << "Invalid choice" << endl;
     }
 }
-void stretch(Picture& pic){
-    cout << "Enter new page width (1-1000): ";
-    int width = read_number();
-    cout << "Enter new page height (1-1000): ";
-    int height = read_number();
-    if(width <= 0 || width > 1000 || height <= 0 || height > 1000){
+void stretch(Picture& pic, int width, int height)
+{
+    if (width <= 0 || width > 1000 ||
+        height <= 0 || height > 1000)
+    {
         cout << "Invalid dimensions!" << endl;
         return;
     }
+
     static Picture temp;
+
     temp.W = width;
     temp.H = height;
+
     int row = 0;
-    while(row < height){
+
+    while (row < height)
+    {
         int col = 0;
-        while(col < width){
+
+        while (col < width)
+        {
             int old_row = row * pic.H / height;
             int old_col = col * pic.W / width;
+
             temp.pic[row][col][0] = pic.pic[old_row][old_col][0];
             temp.pic[row][col][1] = pic.pic[old_row][old_col][1];
             temp.pic[row][col][2] = pic.pic[old_row][old_col][2];
+
             col++;
         }
+
         row++;
     }
+
     pic = temp;
-    cout << "Page size changed successfully!" << endl;
 }
 void scale(Picture& pic){
     cout << "Enter new width: ";
@@ -650,55 +672,37 @@ void border(Picture& pic){
     }
     cout << "Border created successfully!" << endl;
 }
-void frame(Picture& pic){
-    if(border_thickness == 0){
+void frame(Picture& pic, int r, int g, int b)
+{
+    if (border_thickness == 0)
+    {
         cout << "Create a border first!" << endl;
         return;
     }
-    cout << "Choose frame colour:" << endl;
-    cout << "1. Red" << endl;
-    cout << "2. Green" << endl;
-    cout << "3. Blue" << endl;
-    cout << "4. White" << endl;
-    cout << "5. Yellow" << endl;
-    int choice = read_number();
-    int r = 0, g = 0, b = 0;
-    if(choice == 1){
-        r = 255;
-    }
-    else if(choice == 2){
-        g = 255;
-    }
-    else if(choice == 3){
-        b = 255;
-    }
-    else if(choice == 4){
-        r = 255;
-        g = 255;
-        b = 255;
-    }
-    else if(choice == 5){
-        r = 255;
-        g = 255;
-    }
-    else{
-        cout << "Invalid choice" << endl;
-        return;
-    }
+
     int row = 0;
-    while(row < pic.H){
+
+    while (row < pic.H)
+    {
         int col = 0;
-        while(col < pic.W){
-            if(row < border_thickness || row >= pic.H - border_thickness || col < border_thickness || col >= pic.W - border_thickness){
+
+        while (col < pic.W)
+        {
+            if (row < border_thickness ||
+                row >= pic.H - border_thickness ||
+                col < border_thickness ||
+                col >= pic.W - border_thickness)
+            {
                 pic.pic[row][col][0] = r;
                 pic.pic[row][col][1] = g;
                 pic.pic[row][col][2] = b;
             }
+
             col++;
         }
+
         row++;
     }
-    cout << "Frame colour changed successfully!" << endl;
 }
 void text(Picture& pic, const char message[], int x, int y, int size, int r, int g, int b){
     Letter letters[36] ={
