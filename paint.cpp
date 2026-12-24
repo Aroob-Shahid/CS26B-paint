@@ -1,4 +1,7 @@
 // Roll No. BSCS26044
+// Build and Run
+// g++ paint.cpp picture.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+// ./paint_app.exe
 #include "picture.h"
 #include "helper.h"
 #include "raylib.h"
