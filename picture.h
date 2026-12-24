@@ -38,7 +38,7 @@ red x
 */
 void stretch(Picture& pic, int width, int height);
 void scale(Picture& pic);
-void crop(Picture& pic);
+void crop(Picture& pic, int s_row, int s_col, int e_row, int e_col);
 void border(Picture& pic);
 void frame(Picture& pic, int r, int g, int b);
 void mirror(Picture& pic, int choice);
@@ -57,7 +57,8 @@ void draw_line(Picture& pic);
 void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char blue);
 void grey(Picture& pic);
 void red(Picture& pic); 
-int read_number();
+bool read_text(const char prompt[], char input[], int max_length, bool digits_only);
+int read_number(const char prompt[] = "Enter a number", int min = 0, int max = 1000);
 void put_pixel(Picture& pic, int x, int y, unsigned char red, unsigned char green, unsigned char blue);
 void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue, int toolbar_height);
 bool read_bmp(Picture& pic, const char* filename);

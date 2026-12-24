@@ -1,6 +1,7 @@
 // Roll No. BSCS26044
 #include "picture.h"
 #include "helper.h"
+#include "raylib.h"
 #include <iostream>
 #include <fstream>
 using namespace std;
@@ -477,14 +478,59 @@ void tint(Picture& pic, unsigned char red, unsigned char green, unsigned char bl
         row++;
     }
 }
-int read_number(){
-    int n;
-    while(!(cin >> n)){
-        cout << "Invalid input. Enter a number: ";
-        cin.clear();
-        cin.ignore(1000, '\n');
+// Asks for typed input inside the window. Returns false if the user cancels with Esc.
+bool read_text(const char prompt[], char input[], int max_length, bool digits_only){
+    int length = 0;
+    input[0] = '\0';
+    while(true){
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+        DrawText(prompt, 30, 40, 20, DARKBLUE);
+        DrawRectangleLines(30, 75, 590, 40, DARKGRAY);
+        DrawText(input, 40, 85, 20, BLACK);
+        DrawText("Enter = OK     Esc = Cancel", 30, 130, 16, DARKGRAY);
+        EndDrawing();
+
+        if(WindowShouldClose() || IsKeyPressed(KEY_ESCAPE)){
+            return false;
+        }
+        int key = GetCharPressed();
+        while(key > 0){
+            bool digit = key >= '0' && key <= '9';
+            bool letter = (key >= 'a' && key <= 'z') || (key >= 'A' && key <= 'Z') || key == ' ';
+            if(length < max_length && (digit || (letter && !digits_only))){
+                input[length] = (char)key;
+                length++;
+                input[length] = '\0';
+            }
+            key = GetCharPressed();
+        }
+        if(length > 0 && (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE))){
+            length--;
+            input[length] = '\0';
+        }
+        if(length > 0 && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))){
+            return true;
+        }
     }
-    return n;
+}
+// Keeps asking until the number is between min and max. Returns -1 if cancelled.
+int read_number(const char prompt[], int min, int max){
+    char input[8];
+    while(true){
+        if(!read_text(TextFormat("%s (%d to %d):", prompt, min, max), input, 6, true)){
+            return -1;
+        }
+        int n = 0;
+        int i = 0;
+        while(input[i] != '\0'){
+            n = n * 10 + (input[i] - '0');
+            i++;
+        }
+        if(n >= min && n <= max){
+            return n;
+        }
+    }
 }
 void mirror(Picture& pic, int choice)
 {
@@ -579,56 +625,28 @@ void stretch(Picture& pic, int width, int height)
     }
 
     pic = temp;
+    border_thickness = 0;
 }
 void scale(Picture& pic){
-    cout << "Enter new width: ";
-    int new_width = read_number();
-    cout << "Enter new height: ";
-    int new_height = read_number();
-    if(new_width <= 0 || new_width > 1000 || new_height <= 0 || new_height > 1000)
-    {
-        cout << "Invalid dimensions" << endl;
+    int longest = pic.W;
+    if(pic.H > longest){
+        longest = pic.H;
+    }
+    int percent = read_number("Scale percent", 1, 100000 / longest);
+    if(percent == -1){
         return;
     }
-    static Picture temp;
-    int row = 0;
-    while(row < new_height){
-        int col = 0;
-        while(col < new_width){
-            int old_row = row * pic.H / new_height;
-            int old_col = col * pic.W / new_width;
-            temp.pic[row][col][0] = pic.pic[old_row][old_col][0];
-            temp.pic[row][col][1] = pic.pic[old_row][old_col][1];
-            temp.pic[row][col][2] = pic.pic[old_row][old_col][2];
-            col++;
-        }
-        row++;
+    int new_width = pic.W * percent / 100;
+    int new_height = pic.H * percent / 100;
+    if(new_width < 1){
+        new_width = 1;
     }
-    pic.W = new_width;
-    pic.H = new_height;
-    row = 0;
-    while(row < pic.H){
-        int col = 0;
-        while(col < pic.W){
-            int color = 0;
-            while(color < 3){
-                pic.pic[row][col][color] = temp.pic[row][col][color];
-                color++;
-            }
-            col++;
-        }
-        row++;
+    if(new_height < 1){
+        new_height = 1;
     }
+    stretch(pic, new_width, new_height);
 }
-void crop(Picture& pic){
-    cout << "Enter starting row: ";
-    int s_row = read_number();
-    cout << "Enter starting column: ";
-    int s_col = read_number();
-    cout << "Enter ending row: ";
-    int e_row = read_number();
-    cout << "Enter ending column: ";
-    int e_col = read_number();
+void crop(Picture& pic, int s_row, int s_col, int e_row, int e_col){
     if(s_row < 0 || s_row >= pic.H || s_col < 0 || s_col >= pic.W || e_row < 0 || e_row >= pic.H || e_col < 0 || e_col >= pic.W || s_row > e_row || s_col > e_col){      
         cout << "Invalid input for crop" << endl;
         return;
@@ -648,12 +666,18 @@ void crop(Picture& pic){
         row++;
     }
     pic = temp;
+    border_thickness = 0;
 }
 void border(Picture& pic){
-    cout << "Enter border thickness: ";
-    int thickness = read_number();
-    if(thickness <= 0 || thickness * 2 > pic.W || thickness * 2 > pic.H){
-        cout << "Invalid thickness" << endl;
+    int max_thickness = pic.W / 2;
+    if(pic.H / 2 < max_thickness){
+        max_thickness = pic.H / 2;
+    }
+    if(max_thickness < 1){
+        return;
+    }
+    int thickness = read_number("Border thickness", 1, max_thickness);
+    if(thickness == -1){
         return;
     }
     border_thickness = thickness;
@@ -676,7 +700,10 @@ void frame(Picture& pic, int r, int g, int b)
 {
     if (border_thickness == 0)
     {
-        cout << "Create a border first!" << endl;
+        border(pic);
+    }
+    if (border_thickness == 0)
+    {
         return;
     }
 
