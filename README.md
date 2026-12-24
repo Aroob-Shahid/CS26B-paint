@@ -48,23 +48,23 @@ Read `manual/manual.pdf` for the full project description.
 
 **Windows**: open `C:\raylib\w64devkit\w64devkit.exe`, `cd` into your project folder, then:
 ```
-g++ paint.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+g++ paint.cpp picture.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
 ./paint_app.exe
 ```
 
 **macOS**: open Terminal, `cd` into your project folder, then:
 ```
-g++ -std=c++17 paint.cpp helper.cpp -o paint_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
+g++ -std=c++17 paint.cpp picture.cpp helper.cpp -o paint_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
 ./paint_app
 ```
 
 **Linux**: open a terminal, `cd` into your project folder, then:
 ```
-g++ -std=c++17 paint.cpp helper.cpp -o paint_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+g++ -std=c++17 paint.cpp picture.cpp helper.cpp -o paint_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 ./paint_app
 ```
 
-If you add your own `.cpp` files, add them to the command, e.g. `g++ paint.cpp helper.cpp shapes.cpp ...`
+If you add your own `.cpp` files, add them to the command, e.g. `g++ paint.cpp picture.cpp helper.cpp shapes.cpp ...`
 
 ## Helper functions at a glance
 
@@ -123,16 +123,39 @@ will lose these marks.
 
 **How to use my program (controls):**
 
-- 
+The program opens `test.bmp` from the folder it is run in.
+
+| Control | What it does |
+|---------|--------------|
+| Rectangle, Circle, Line, Triangle, Arc | Click the button, then drag on the picture. Keys: `E`, `C`, `L`, `N`, `A` |
+| Pencil | Hold the left mouse button and draw |
+| Text | Click on the picture, type the text, then a size from 1 to 10 |
+| Crop | Drag over the part to keep |
+| Colour boxes | Choose the colour for shapes, pencil, text and frame |
+| Mirror H / Mirror V | Flip left-right / top-bottom |
+| Border | Type a thickness to add a black border |
+| Frame | Recolour the border with the chosen colour |
+| Stretch | Type a new width and height (up to 1000) |
+| Scale | Type a percentage; keeps the proportions |
+| `G`, `R`, `T` | Grey, red and tint filters |
+| Zoom slider | Zoom the view from 10% to 200% |
+| Mouse wheel or arrow keys | Move around a picture that does not fit in the window |
+| Undo or `Z` | Undo the last change (up to 10) |
+| Save or `S` | Type a name to save the picture as a new `.bmp` file |
+
+When typing, Enter confirms and Esc cancels.
 
 **Features that work:**
 
-- 
+- Loading 24-bit BMP images up to 1000 x 1000
+- All required functions: stretch, scale, crop, border, frame, mirror, text, shape, rectangle, circle, triangle, arc, line, read_number, tint, grey, red
 
 **Extra features (bonus):**
 
-- 
+- Pencil, zoom and scrolling, undo, saving to BMP
 
 **Known problems / things that do not work:**
 
-- 
+- Pictures cannot be larger than 1000 x 1000
+- The program always opens `test.bmp`; another picture cannot be chosen while it is running
+- Pencil and shape thickness cannot be changed
