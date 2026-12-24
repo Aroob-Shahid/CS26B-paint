@@ -3,8 +3,10 @@
 #include "helper.h"
 #include "raylib.h"
 #include <iostream>
+#include <cstring>
 using namespace std;
 Picture img; 
+extern int border_thickness; // defined in picture.cpp
 bool pencil_selected = false;
 unsigned char pencil_red = 255;
 unsigned char pencil_green = 255;
@@ -14,6 +16,13 @@ unsigned char shape_red = 255;
 unsigned char shape_green = 255;
 unsigned char shape_blue = 255;
 float zoom = 1.0f;
+float scroll_x = 0;
+float scroll_y = 0;
+const int UNDO_STEPS = 10;
+Picture history[UNDO_STEPS];
+Picture last_picture;
+int undo_count = 0;
+int undo_next = 0;
 const int TOOLBAR_HEIGHT = 215;
 const int CROP_TOOL = 6;
 const int TEXT_TOOL = 7;
@@ -54,8 +63,8 @@ bool mouse_to_image(int& image_x, int& image_y){
     Vector2 mouse = GetMousePosition();
     if (mouse.y < TOOLBAR_HEIGHT)
         return false;
-    image_x = (int)(mouse.x / zoom);
-    image_y = (int)((mouse.y - TOOLBAR_HEIGHT) / zoom);
+    image_x = (int)((mouse.x + scroll_x) / zoom);
+    image_y = (int)((mouse.y - TOOLBAR_HEIGHT + scroll_y) / zoom);
     if (image_x < 0 || image_x >= img.W || image_y < 0 || image_y >= img.H)
         return false;
 
@@ -104,8 +113,8 @@ void draw_shape_zoomed(Picture& pic, int choice){
     }
     if(drawing && (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonReleased(MOUSE_BUTTON_LEFT))){
         Vector2 mouse = GetMousePosition();
-        int end_x = (int)(mouse.x / zoom);
-        int end_y = (int)((mouse.y - TOOLBAR_HEIGHT) / zoom);
+        int end_x = (int)((mouse.x + scroll_x) / zoom);
+        int end_y = (int)((mouse.y - TOOLBAR_HEIGHT + scroll_y) / zoom);
         if (end_x < 0)
             end_x = 0;
 
@@ -179,6 +188,49 @@ void add_text(Picture& pic, int x, int y){
         return;
     text(pic, message, x, y, size, shape_red, shape_green, shape_blue);
 }
+// Stores the previous picture whenever an edit is finished, so every tool can be undone.
+void remember_changes(Picture& pic){
+    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || memcmp(&pic, &last_picture, sizeof(Picture)) == 0)
+        return;
+    history[undo_next] = last_picture;
+    undo_next = (undo_next + 1) % UNDO_STEPS;
+    if(undo_count < UNDO_STEPS)
+        undo_count++;
+    last_picture = pic;
+}
+void undo(Picture& pic){
+    if(undo_count == 0)
+        return;
+    undo_next = (undo_next + UNDO_STEPS - 1) % UNDO_STEPS;
+    undo_count--;
+    pic = history[undo_next];
+    last_picture = pic;
+    border_thickness = 0; // the border may be gone, so frame must ask again
+}
+void update_scroll(){
+    Vector2 wheel = GetMouseWheelMoveV();
+    scroll_x -= wheel.x * 30;
+    scroll_y -= wheel.y * 30;
+    if(IsKeyDown(KEY_LEFT))
+        scroll_x -= 10;
+    if(IsKeyDown(KEY_RIGHT))
+        scroll_x += 10;
+    if(IsKeyDown(KEY_UP))
+        scroll_y -= 10;
+    if(IsKeyDown(KEY_DOWN))
+        scroll_y += 10;
+
+    float max_x = img.W * zoom - GetScreenWidth();
+    float max_y = img.H * zoom - (GetScreenHeight() - TOOLBAR_HEIGHT);
+    if(scroll_x > max_x)
+        scroll_x = max_x;
+    if(scroll_y > max_y)
+        scroll_y = max_y;
+    if(scroll_x < 0)
+        scroll_x = 0;
+    if(scroll_y < 0)
+        scroll_y = 0;
+}
 void stretch_picture(Picture& pic){
     int width = read_number("New width", 1, 1000);
     if(width == -1)
@@ -226,6 +278,7 @@ int main(){
         cout << "Could not load test.bmp!" << endl;
         return 1;
     }
+    last_picture = img;
     int window_width = img.W;
     if(window_width < 650)
         window_width = 650;
@@ -307,6 +360,7 @@ int main(){
             pencil_selected = false;
         }
         update_zoom_slider();
+        update_scroll();
         int text_x, text_y;
         bool place_text = selected_shape == TEXT_TOOL && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouse_to_image(text_x, text_y);
         if(selected_shape != 0 && selected_shape != TEXT_TOOL){
@@ -315,6 +369,8 @@ int main(){
         if(pencil_selected){
             draw_pencil_zoomed(img);
         }
+        // Must run before EndDrawing, which updates the mouse state.
+        remember_changes(img);
         copy_picture_to_buffer(img, packed_pixels);
         if(canvas_texture.width != img.W || canvas_texture.height != img.H){
             UnloadTexture(canvas_texture);
@@ -327,6 +383,7 @@ int main(){
         ClearBackground(RAYWHITE);
         DrawRectangle(0, 0, GetScreenWidth(), TOOLBAR_HEIGHT, Color{210, 220, 235, 255});
         DrawText("PAINT APPLICATION", 15, 10, 24, DARKBLUE);
+        DrawText("Scroll or arrow keys = move picture", 330, 15, 15, DARKGRAY);
         DrawText("TOOLS:", 15, 48, 17, DARKGRAY);
         if(guiButton(85, 42, 75, 32, "Rectangle", selected_shape == 2)){
             selected_shape = 2;
@@ -392,6 +449,7 @@ int main(){
         }
         DrawText("G = Grey | R = Red | T = Tint", 430, 96, 15, DARKGRAY);
         draw_zoom_slider();
+        bool undo_clicked = guiButton(430, 130, 60, 32, "Undo") || (IsKeyPressed(KEY_Z) && !IsMouseButtonDown(MOUSE_BUTTON_LEFT));
         BeginScissorMode(0, TOOLBAR_HEIGHT, GetScreenWidth(), GetScreenHeight() - TOOLBAR_HEIGHT);
         Rectangle source = {
             0,
@@ -400,8 +458,8 @@ int main(){
             (float)img.H
         };
         Rectangle destination = {
-            0,
-            (float)TOOLBAR_HEIGHT,
+            -scroll_x,
+            TOOLBAR_HEIGHT - scroll_y,
             img.W * zoom,
             img.H * zoom
         };
@@ -425,6 +483,8 @@ int main(){
             stretch_picture(img);
         if(scale_clicked)
             scale(img);
+        if(undo_clicked)
+            undo(img);
     }
     UnloadTexture(canvas_texture);
     CloseWindow();
