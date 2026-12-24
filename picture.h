@@ -62,5 +62,6 @@ int read_number(const char prompt[] = "Enter a number", int min = 0, int max = 1
 void put_pixel(Picture& pic, int x, int y, unsigned char red, unsigned char green, unsigned char blue);
 void draw_with_mouse(Picture& pic, int choice, unsigned char red, unsigned char green, unsigned char blue, int toolbar_height);
 bool read_bmp(Picture& pic, const char* filename);
+bool write_bmp(Picture& pic, const char* filename);
 void pencil(Picture& pic, unsigned char red, unsigned char green, unsigned char blue, int thickness, int toolbar_height);
 #endif // PICTURE_H

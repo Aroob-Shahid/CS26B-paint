@@ -3,6 +3,7 @@
 #include "helper.h"
 #include "raylib.h"
 #include <iostream>
+#include <fstream>
 #include <cstring>
 using namespace std;
 Picture img; 
@@ -181,7 +182,7 @@ void draw_pencil_zoomed(Picture& pic){
 }
 void add_text(Picture& pic, int x, int y){
     char message[41];
-    if(!read_text("Text to add (letters, digits, spaces):", message, 40, false))
+    if(!read_text("Text to add:", message, 40, false))
         return;
     int size = read_number("Text size", 1, 10);
     if(size == -1)
@@ -206,6 +207,23 @@ void undo(Picture& pic){
     pic = history[undo_next];
     last_picture = pic;
     border_thickness = 0; // the border may be gone, so frame must ask again
+}
+void save_picture(Picture& pic){
+    char name[41];
+    const char* prompt = "Save as (name without .bmp):";
+    while(read_text(prompt, name, 40, false)){
+        string filename = string(name) + ".bmp";
+        if(ifstream(filename)){
+            prompt = "That file already exists. Use another name:";
+        }
+        else if(write_bmp(pic, filename.c_str())){
+            SetWindowTitle(("PAINT APPLICATION - saved as " + filename).c_str());
+            return;
+        }
+        else{
+            prompt = "Could not save that file. Use another name:";
+        }
+    }
 }
 void update_scroll(){
     Vector2 wheel = GetMouseWheelMoveV();
@@ -450,6 +468,7 @@ int main(){
         DrawText("G = Grey | R = Red | T = Tint", 430, 96, 15, DARKGRAY);
         draw_zoom_slider();
         bool undo_clicked = guiButton(430, 130, 60, 32, "Undo") || (IsKeyPressed(KEY_Z) && !IsMouseButtonDown(MOUSE_BUTTON_LEFT));
+        bool save_clicked = guiButton(495, 130, 60, 32, "Save") || IsKeyPressed(KEY_S);
         BeginScissorMode(0, TOOLBAR_HEIGHT, GetScreenWidth(), GetScreenHeight() - TOOLBAR_HEIGHT);
         Rectangle source = {
             0,
@@ -483,6 +502,8 @@ int main(){
             stretch_picture(img);
         if(scale_clicked)
             scale(img);
+        if(save_clicked)
+            save_picture(img);
         if(undo_clicked)
             undo(img);
     }
