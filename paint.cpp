@@ -14,7 +14,9 @@ unsigned char shape_red = 255;
 unsigned char shape_green = 255;
 unsigned char shape_blue = 255;
 float zoom = 1.0f;
-const int TOOLBAR_HEIGHT = 180;
+const int TOOLBAR_HEIGHT = 215;
+const int CROP_TOOL = 6;
+const int TEXT_TOOL = 7;
 void copy_picture_to_buffer(Picture& pic, unsigned char buffer[]){
     int y = 0;
     while(y < pic.H){
@@ -117,7 +119,21 @@ void draw_shape_zoomed(Picture& pic, int choice){
             end_y = pic.H - 1;
 
         restore_picture(pic, backup);
-        shape(pic, choice, start_x, start_y, end_x, end_y, shape_red, shape_green, shape_blue);
+        if(choice == CROP_TOOL){
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                rectangle(pic, start_y, start_x, end_y, end_x, 255, 0, 0);
+            }
+            else if(start_x != end_x && start_y != end_y){
+                int left = start_x < end_x ? start_x : end_x;
+                int right = start_x < end_x ? end_x : start_x;
+                int top = start_y < end_y ? start_y : end_y;
+                int bottom = start_y < end_y ? end_y : start_y;
+                crop(pic, top, left, bottom, right);
+            }
+        }
+        else{
+            shape(pic, choice, start_x, start_y, end_x, end_y, shape_red, shape_green, shape_blue);
+        }
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
             drawing = false;
     }
@@ -154,6 +170,24 @@ void draw_pencil_zoomed(Picture& pic){
     if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
         drawing = false;
 }
+void add_text(Picture& pic, int x, int y){
+    char message[41];
+    if(!read_text("Text to add (letters, digits, spaces):", message, 40, false))
+        return;
+    int size = read_number("Text size", 1, 10);
+    if(size == -1)
+        return;
+    text(pic, message, x, y, size, shape_red, shape_green, shape_blue);
+}
+void stretch_picture(Picture& pic){
+    int width = read_number("New width", 1, 1000);
+    if(width == -1)
+        return;
+    int height = read_number("New height", 1, 1000);
+    if(height == -1)
+        return;
+    stretch(pic, width, height);
+}
 void update_zoom_slider(){
     int slider_x = 110;
     int slider_y = 145;
@@ -180,7 +214,7 @@ void draw_zoom_slider(){
     int slider_x = 110;
     int slider_y = 145;
     int slider_width = 220;
-    DrawText("SCALE / ZOOM:", 15, 135, 16, DARKGRAY);
+    DrawText("ZOOM:", 15, 135, 16, DARKGRAY);
     DrawRectangle(slider_x, slider_y, slider_width, 5, GRAY);
     int knob_x = slider_x + (int)(((zoom - 0.1f) / 1.9f) * slider_width);
     DrawCircle(knob_x, slider_y + 2, 9, BLUE);
@@ -206,6 +240,7 @@ int main(){
     InitWindow(window_width, window_height, "PAINT APPLICATION");
     SetWindowMinSize(650, 300);
     SetTargetFPS(60);
+    SetExitKey(KEY_NULL); // Esc cancels typing, so it must not close the window
     static unsigned char packed_pixels[1000 * 1000 * 3];
     copy_picture_to_buffer(img, packed_pixels);
     Image canvas_image = {
@@ -272,13 +307,21 @@ int main(){
             pencil_selected = false;
         }
         update_zoom_slider();
-        if(selected_shape != 0){
+        int text_x, text_y;
+        bool place_text = selected_shape == TEXT_TOOL && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouse_to_image(text_x, text_y);
+        if(selected_shape != 0 && selected_shape != TEXT_TOOL){
             draw_shape_zoomed(img, selected_shape);
         }
         if(pencil_selected){
             draw_pencil_zoomed(img);
         }
         copy_picture_to_buffer(img, packed_pixels);
+        if(canvas_texture.width != img.W || canvas_texture.height != img.H){
+            UnloadTexture(canvas_texture);
+            canvas_image.width = img.W;
+            canvas_image.height = img.H;
+            canvas_texture = LoadTextureFromImage(canvas_image);
+        }
         UpdateTexture(canvas_texture, packed_pixels);
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -309,6 +352,21 @@ int main(){
             pencil_selected = true;
             selected_shape = 0;
         }
+        if(guiButton(525, 42, 55, 32, "Text", selected_shape == TEXT_TOOL)){
+            selected_shape = TEXT_TOOL;
+            pencil_selected = false;
+        }
+        if(guiButton(585, 42, 55, 32, "Crop", selected_shape == CROP_TOOL)){
+            selected_shape = CROP_TOOL;
+            pencil_selected = false;
+        }
+        DrawText("EDIT:", 15, 176, 17, DARKGRAY);
+        bool mirror_h_clicked = guiButton(85, 170, 80, 32, "Mirror H");
+        bool mirror_v_clicked = guiButton(170, 170, 80, 32, "Mirror V");
+        bool border_clicked = guiButton(255, 170, 70, 32, "Border");
+        bool frame_clicked = guiButton(330, 170, 70, 32, "Frame");
+        bool stretch_clicked = guiButton(405, 170, 75, 32, "Stretch");
+        bool scale_clicked = guiButton(485, 170, 65, 32, "Scale");
         DrawText("COLOURS:", 15, 95, 17, DARKGRAY);
         int i = 0;
         while(i < 8){
@@ -351,6 +409,22 @@ int main(){
         DrawTexturePro(canvas_texture, source, destination, origin, 0, WHITE);
         EndScissorMode();
         EndDrawing();
+
+        // These may open a typing screen, which draws its own frames, so they run after EndDrawing.
+        if(place_text)
+            add_text(img, text_x, text_y);
+        if(mirror_h_clicked)
+            mirror(img, 1);
+        if(mirror_v_clicked)
+            mirror(img, 2);
+        if(border_clicked)
+            border(img);
+        if(frame_clicked)
+            frame(img, shape_red, shape_green, shape_blue);
+        if(stretch_clicked)
+            stretch_picture(img);
+        if(scale_clicked)
+            scale(img);
     }
     UnloadTexture(canvas_texture);
     CloseWindow();
