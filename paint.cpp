@@ -7,7 +7,6 @@
 #include "raylib.h"
 #include <iostream>
 #include <fstream>
-#include <cstring>
 using namespace std;
 Picture img; 
 extern int border_thickness; // defined in picture.cpp
@@ -192,9 +191,24 @@ void add_text(Picture& pic, int x, int y){
         return;
     text(pic, message, x, y, size, shape_red, shape_green, shape_blue);
 }
+bool same_picture(Picture& a, Picture& b){
+    if(a.W != b.W || a.H != b.H)
+        return false;
+    int y = 0;
+    while(y < a.H){
+        int x = 0;
+        while(x < a.W){
+            if(a.pic[y][x][0] != b.pic[y][x][0] || a.pic[y][x][1] != b.pic[y][x][1] || a.pic[y][x][2] != b.pic[y][x][2])
+                return false;
+            x++;
+        }
+        y++;
+    }
+    return true;
+}
 // Stores the previous picture whenever an edit is finished, so every tool can be undone.
 void remember_changes(Picture& pic){
-    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || memcmp(&pic, &last_picture, sizeof(Picture)) == 0)
+    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || same_picture(pic, last_picture))
         return;
     history[undo_next] = last_picture;
     undo_next = (undo_next + 1) % UNDO_STEPS;
@@ -215,12 +229,12 @@ void save_picture(Picture& pic){
     char name[41];
     const char* prompt = "Save as (name without .bmp):";
     while(read_text(prompt, name, 40, false)){
-        string filename = string(name) + ".bmp";
+        const char* filename = TextFormat("%s.bmp", name);
         if(ifstream(filename)){
             prompt = "That file already exists. Use another name:";
         }
-        else if(write_bmp(pic, filename.c_str())){
-            SetWindowTitle(("PAINT APPLICATION - saved as " + filename).c_str());
+        else if(write_bmp(pic, filename)){
+            SetWindowTitle(TextFormat("PAINT APPLICATION - saved as %s", filename));
             return;
         }
         else{
